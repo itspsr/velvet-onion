@@ -1,0 +1,21 @@
+#navigator-toolbox {
+  --toolbar-bgcolor: #f5f2ef;
+  --toolbar-color: #24232c;
+  --toolbar-field-background-color: #ebe6e7;
+  --toolbar-field-color: #24232c;
+  --toolbar-field-focus-background-color: #fff;
+  --toolbar-field-focus-color: #24232c;
+  --toolbarbutton-border-radius: 9px;
+  --tab-border-radius: 8px;
+  background: #f5f2ef;
+}
+#nav-bar { padding-block: 4px; }
+#urlbar-container { max-width: 860px; margin-inline: auto; }
+#urlbar-background { border-radius: 9px !important; }
+#TabsToolbar { padding-inline: 8px; color: #24232c; }
+.tabbrowser-tab[selected] .tab-background {
+  background: #fff !important;
+  box-shadow: 0 1px 3px #35224028 !important;
+}
+#titlebar { order: 2; }
+#PersonalToolbar { order: 3; }

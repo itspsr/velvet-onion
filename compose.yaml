@@ -1,0 +1,62 @@
+services:
+  gateway:
+    image: nginx:stable-alpine
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./users.htpasswd:/etc/nginx/users.htpasswd:ro
+      - ./index.html:/srv/web/index.html:ro
+      - ./app.css:/srv/web/app.css:ro
+      - ./app.js:/srv/web/app.js:ro
+    networks:
+      - edge
+      - isolated
+    depends_on:
+      - browser
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+
+  browser:
+    build:
+      context: .
+      dockerfile: Dockerfile.browser
+    networks:
+      isolated:
+        ipv4_address: 172.29.196.11
+    dns: [127.0.0.1]
+    tmpfs:
+      - /home/browser:uid=10001,gid=10001,mode=0700,size=1073741824
+    shm_size: 512m
+    mem_limit: 2g
+    pids_limit: 512
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  tor:
+    build:
+      context: .
+      dockerfile: Dockerfile.tor
+    networks:
+      isolated:
+        ipv4_address: 172.29.196.10
+      uplink:
+        gw_priority: 1
+    volumes:
+      - tor-state:/var/lib/tor
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+networks:
+  edge: {}
+  isolated:
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.29.196.0/24
+  uplink: {}
+
+volumes:
+  tor-state: {}
