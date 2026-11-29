@@ -1,6 +1,23 @@
-# Velvet Onion
+# Velvet Onion · Self-hosted browser with Tor routing
 
-Velvet Onion streams a self-hosted Firefox desktop to your browser. It pairs a Safari-inspired toolbar and tab strip with Tor-routed browsing over SOCKS5.
+![Velvet Onion, a self-hosted browser workspace](banner.png)
+
+Velvet Onion is an open-source remote browser for Linux servers and cloud VMs. Docker Compose runs Firefox ESR, noVNC streams its desktop to your browser, and a Tor SOCKS5 proxy handles Firefox web traffic and DNS. The workspace offers Safari-inspired controls and supports standard websites and v3 onion services.
+
+[Download the install package](https://github.com/itspsr/velvet-onion/releases/latest) · [Setup and troubleshooting](https://github.com/itspsr/velvet-onion/wiki)
+
+## Browser preview
+
+![Illustrated Velvet Onion workspace showing the remote Firefox tab and address bar](browser-workspace.png)
+
+<details>
+<summary>Play the walkthrough GIF</summary>
+
+![Illustrated walkthrough of connecting, opening a website, and launching the Tor connection checker](browser-demo.gif)
+
+</details>
+
+The preview and GIF illustrate the workflow using sample content.
 
 | Feature | How to use it |
 | --- | --- |
@@ -14,6 +31,8 @@ Velvet Onion streams a self-hosted Firefox desktop to your browser. It pairs a S
 | Session reset | Recreate the browser container to clear its temporary profile and downloads. |
 
 ## Quick start
+
+Download and extract the **Velvet Onion install ZIP** from [GitHub Releases](https://github.com/itspsr/velvet-onion/releases/latest), or clone this repository. Open a terminal in the extracted project directory.
 
 Use a Linux host with Docker Engine and Docker Compose **2.33.1 or newer**, plus OpenSSL. On the server, create credentials and start the stack.
 
