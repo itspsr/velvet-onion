@@ -1,5 +1,7 @@
 # Velvet Onion · Self-hosted browser with Tor routing
 
+[Project overview](https://itspsr.github.io/work/velvet-onion.html)
+
 ![Velvet Onion, a self-hosted browser workspace](banner.png)
 
 Velvet Onion is an open-source remote browser for Linux servers and cloud VMs. Docker Compose runs Firefox ESR, noVNC streams its desktop to your browser, and a Tor SOCKS5 proxy handles Firefox web traffic and DNS. The workspace offers Safari-inspired controls and supports standard websites and v3 onion services.
