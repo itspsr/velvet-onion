@@ -2,7 +2,7 @@
 
 [Project overview](https://itspsr.github.io/work/velvet-onion.html)
 
-![Velvet Onion, a self-hosted browser workspace](banner.png)
+![Velvet Onion v0.3.0 self-hosted browser release](banner.png)
 
 Velvet Onion is an open-source remote browser for Linux servers and cloud VMs. Docker Compose runs Firefox ESR, noVNC streams its desktop to your browser, and a Tor SOCKS5 proxy handles Firefox web traffic and DNS. The workspace offers Safari-inspired controls and supports standard websites and v3 onion services.
 
@@ -10,12 +10,12 @@ Velvet Onion is an open-source remote browser for Linux servers and cloud VMs. D
 
 ## Browser preview
 
-![Illustrated Velvet Onion workspace showing the remote Firefox tab and address bar](browser-workspace.png)
+![Illustrated Velvet Onion workspace showing the Tor indicator and session controls](browser-workspace.png)
 
 <details>
 <summary>Play the walkthrough GIF</summary>
 
-![Illustrated walkthrough of connecting, opening a website, and launching the Tor connection checker](browser-demo.gif)
+![Illustrated walkthrough of checking Tor, opening a favorite, and ending the remote session](browser-demo.gif)
 
 </details>
 
@@ -30,7 +30,12 @@ The preview and GIF illustrate the workflow using sample content.
 | Private windows | Open a Firefox private window for local browsing-history isolation. |
 | Tor check | Open the Tor Project checker inside the remote Firefox session. |
 | Full screen and reconnect | Expand the stream or disconnect and reconnect to the same running desktop. |
-| Session reset | Recreate the browser container to clear its temporary profile and downloads. |
+| Session reset | **End session** restarts the remote browser and clears its profile and downloads. |
+| Live status | Tor route checks run independently of the desktop stream. |
+| Mobile and inactivity | Use noVNC touch gestures and **Keyboard** to type. The current viewer disconnects after 15 minutes without input. |
+| Favorites | Pin sites or onion links in the start page. Recent links cover URLs opened from that page. |
+| Encrypted sync | Push or pull portal favorites using a shared passphrase. |
+| Individual workspaces | Deploy a separate browser, Tor process, volume, and network per user. |
 
 ## Quick start
 
@@ -53,13 +58,48 @@ ssh -N -L 8080:127.0.0.1:8080 user@your-server
 
 Select **Connect**, then **Check Tor**. Initial Tor bootstrap can take a few minutes. View progress with `docker compose logs -f tor`. To verify the main network and authentication boundaries, run `bash smoke-test.sh velvet` on the server. It prompts for your HTTP password.
 
+## One workspace per user
+
+Assign each user a unique username and slot on this host. Each instance gets its own Compose project, private subnet, browser profile, Tor state, encrypted favorites volume, and password. Use the same slot when managing that user later. Choose another private subnet or port if it conflicts with existing infrastructure.
+
+```bash
+bash workspace.sh up alice 1     # 127.0.0.1:8101
+bash workspace.sh up bob 2       # 127.0.0.1:8102
+bash workspace.sh status alice 1
+```
+
+Each user connects to their own loopback port through an SSH tunnel or authorized HTTPS hostname. Host administrators retain access to the containers. Use separate VMs if your users require a stronger trust boundary than one Docker host provides.
+
+## Passkey login over HTTPS
+
+The [Caddy example](Caddyfile.passkeys) delegates authentication to an authentik outpost. The default SSH tunnel deployment continues to use HTTP Basic authentication. For passkey access:
+
+1. Provision [authentik](https://docs.goauthentik.io/) and an outpost. Create an application and a **Forward auth (single application)** proxy provider for each HTTPS workspace hostname.
+2. Bind each application to its assigned user or a dedicated group. Configure the authentik authentication flow to require WebAuthn security keys or passkeys for enrolled users. Test both an allowed user and a user assigned to a different workspace.
+3. Run Caddy on the Docker host with `Caddyfile.passkeys`. Set `VELVET_DOMAIN` to the workspace hostname, `AUTHENTIK_OUTPOST` to the outpost address, and `VELVET_BACKEND_PORT` to the user's loopback port. Set `VELVET_BACKEND_BASIC` to base64 of that workspace's `username:password` in Caddy's protected service environment. Keep the workspace port bound to loopback and route only the intended hostname to it.
+4. Enroll a passkey in authentik and verify both sign-in and the desktop WebSocket. Public HTTPS terminates at Caddy.
+
+## Encrypted favorites
+
+The start page keeps favorites and recent URLs in the current viewer tab's session storage. **Push** encrypts only pinned favorites with AES-GCM and a key derived from your passphrase. On another device, sign into the same workspace and **Pull** with that passphrase. Sync is explicit and conflicts require pulling first. Native Firefox bookmarks, browsing history and recent URLs stay outside sync. The encrypted copy survives a remote session reset. Use a strong unique passphrase. The server operator controls the client code delivered to your device.
+
+## Containers and deployment checks
+
+The [container workflow](.github/workflows/containers.yml) builds and tests the Compose stack. Version tags publish browser and Tor images to GitHub Container Registry after the integration job passes. Once the packages are published and publicly accessible, use:
+
+```bash
+docker compose -f compose.yaml -f compose.images.yaml up -d --no-build --pull always
+```
+
+If packages are pending or inaccessible, use the source build in Quick start. The workflow checks gateway authentication, the desktop WebSocket handshake, direct egress with Tor stopped, and the Tor status probe. The probe verifies the SOCKS route from the browser container. The in-browser **Check Tor** opens the Tor Project checker separately.
+
 ## How it works
 
 - nginx authenticates the workspace and WebSocket on a loopback-only port. noVNC streams the browser’s virtual display. The WebSocket enforces a same-origin check.
 - Firefox runs on a Docker internal network. Its locked proxy settings send supported web requests and DNS to Tor through SOCKS5. WebRTC, HTTP/3, DNS-over-HTTPS, and DNS prefetch are disabled.
 - Tor connects to the public network through its own uplink. Its SOCKS listener is bound to the internal network and restricted to the Firefox container.
-- Each deployment has one desktop. Every signed-in client can see and control the same session. Deploy a separate instance on separate infrastructure for each mutually untrusted user.
-- The browser home directory is temporary. Run `docker compose up -d --force-recreate browser` to clear the profile, tabs, history, bookmarks, and downloads. Tor state persists in a separate volume.
+- Every viewer connected to a particular workspace shares that workspace’s desktop. Provision individual workspaces for different users.
+- The browser home directory is temporary. Select **End session** to clear the remote profile, tabs, history, native bookmarks, and downloads. Inactivity disconnects the current viewer while preserving its desktop. Tor state persists in a separate volume.
 
 For a domain-based deployment, use an HTTPS reverse proxy on the same host, preserve the external `Host`, overwrite `X-Forwarded-Proto` with `https`, and enable WebSocket upgrades. Keep the Compose gateway bound to loopback. Avoid anonymous public access.
 
@@ -67,7 +107,7 @@ For a domain-based deployment, use an HTTPS reverse proxy on the same host, pres
 
 Velvet Onion uses Firefox ESR and lacks the official Tor Browser’s fingerprinting defenses and site-specific circuit isolation. The server operator can observe the remote desktop and session. Use [official Tor Browser](https://www.torproject.org/download/) on a trusted device for sensitive browsing. See the [Tor Project’s guidance on other browsers](https://support.torproject.org/tor-browser/security/using-tor-with-other-browsers/).
 
-This release covers a single-user workspace. Apple account sync, cross-device handoff, client file transfer, audio streaming, and separate user sessions are outside the current feature set.
+Apple account sync, cross-device handoff, client file transfer, and audio streaming are outside the current feature set.
 
 ## Contributing and license
 

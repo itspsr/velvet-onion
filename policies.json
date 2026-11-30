@@ -19,7 +19,7 @@
     "Proxy": {
       "Mode": "manual",
       "Locked": true,
-      "SOCKSProxy": "172.29.196.10:9050",
+      "SOCKSProxy": "velvet-tor.internal:9050",
       "SOCKSVersion": 5,
       "UseProxyForDNS": true,
       "Passthrough": ""

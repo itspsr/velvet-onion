@@ -1,2 +1,5 @@
 users.htpasswd
 .env
+
+workspaces/
+__pycache__/

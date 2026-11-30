@@ -1,0 +1,57 @@
+name: Browser integration and container images
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the workspace
+        run: |
+          printf 'test:%s\n' "$(openssl passwd -apr1 velvet-ci-only)" > users.htpasswd
+          docker compose up -d --build
+      - name: Verify authentication, desktop and direct-network isolation
+        run: bash integration-test.sh
+      - name: Wait for and verify Tor routing
+        run: |
+          for attempt in {1..24}; do
+            if curl -fsS -u test:velvet-ci-only http://127.0.0.1:8080/api/status | grep -q '"tor":"verified"'; then
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
+      - name: Print service diagnostics
+        if: failure()
+        run: docker compose logs --tail=100
+  publish:
+    needs: integration
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: [browser, tor]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Authenticate to GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Publish release image
+        env:
+          SERVICE: ${{ matrix.service }}
+        run: |
+          target="ghcr.io/${GITHUB_REPOSITORY,,}-$SERVICE:$GITHUB_REF_NAME"
+          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -f "Dockerfile.$SERVICE" -t "$target" .
+          docker push "$target"

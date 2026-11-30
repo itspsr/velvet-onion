@@ -1,0 +1,5 @@
+services:
+  browser:
+    image: ghcr.io/itspsr/velvet-onion-browser:v0.3.0
+  tor:
+    image: ghcr.io/itspsr/velvet-onion-tor:v0.3.0

@@ -1,0 +1,13 @@
+# Run Caddy on the same host as the workspace.
+# Set these variables in the Caddy service environment.
+{$VELVET_DOMAIN} {
+    route {
+        reverse_proxy /outpost.goauthentik.io/* {$AUTHENTIK_OUTPOST}
+        forward_auth {$AUTHENTIK_OUTPOST} {
+            uri /outpost.goauthentik.io/auth/caddy
+        }
+        reverse_proxy 127.0.0.1:{$VELVET_BACKEND_PORT} {
+            header_up Authorization "Basic {$VELVET_BACKEND_BASIC}"
+        }
+    }
+}

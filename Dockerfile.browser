@@ -1,11 +1,12 @@
 FROM debian:bookworm-slim
 RUN apt-get update \
- && apt-get install -y --no-install-recommends firefox-esr fonts-liberation novnc websockify xvfb xauth x11-utils x11vnc openbox tini ca-certificates curl \
+ && apt-get install -y --no-install-recommends firefox-esr fonts-liberation novnc websockify xvfb xauth x11-utils x11vnc openbox tini ca-certificates curl python3 \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd -g 10001 browser \
- && useradd -u 10001 -g 10001 -d /home/browser browser
+ && useradd -u 10001 -g 10001 -d /home/browser browser \
+ && install -d -m 0700 -o 10001 -g 10001 /var/lib/velvet
 COPY policies.json /usr/lib/firefox-esr/distribution/policies.json
-COPY user.js userChrome.css /opt/velvet/
+COPY user.js userChrome.css control.py /opt/velvet/
 COPY --chmod=0755 start.sh /opt/velvet/start.sh
 USER 10001:10001
 ENV HOME=/home/browser DISPLAY=:99

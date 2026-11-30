@@ -5,4 +5,4 @@ RUN apt-get update \
  && install -d -m 0700 -o debian-tor -g debian-tor /var/lib/tor
 COPY torrc /etc/tor/torrc
 USER debian-tor
-ENTRYPOINT ["tor", "-f", "/etc/tor/torrc"]
+ENTRYPOINT ["sh", "-ec", "sed \"s/172[.]29[.]196/${VELVET_PREFIX:-172.29.196}/g\" /etc/tor/torrc > /tmp/velvet-torrc; exec tor -f /tmp/velvet-torrc"]

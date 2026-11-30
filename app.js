@@ -1,15 +1,19 @@
-const screen = document.querySelector("#screen");
-const welcome = document.querySelector("#welcome");
-const status = document.querySelector("#status");
-const connect = document.querySelector("#connect");
-const check = document.querySelector("#check");
-const fullscreen = document.querySelector("#fullscreen");
-const shortcuts = [...document.querySelectorAll("[data-shortcut]")];
-const controls = [...shortcuts, check, fullscreen];
+import { webURL, encryptFavorites, decryptFavorites } from "./favorites.js";
 
+const byId = id => document.getElementById(id);
+const screen = byId("screen");
+const welcome = byId("welcome");
+const status = byId("status");
+const connect = byId("connect");
+const check = byId("check");
+const fullscreen = byId("fullscreen");
+const keyboard = byId("keyboard-dialog");
+const shortcuts = [...document.querySelectorAll("[data-shortcut]")];
+const controls = [...shortcuts, check, fullscreen, byId("home"), byId("keyboard")];
 const CTRL = 0xffe3;
 const SHIFT = 0xffe1;
 const RETURN = 0xff0d;
+const IDLE_MS = 15 * 60 * 1000;
 const keyCombinations = {
   address: [CTRL, 0x6c],
   tab: [CTRL, 0x74],
@@ -20,18 +24,39 @@ const keyCombinations = {
 
 let session;
 let RFB;
+let idleTimer;
+let disconnectMessage;
+let pendingDestination;
+let booting = false;
+let revision = 0;
+let favorites = readList("favorites");
+let recent = readList("recent");
+
+function readList(key) {
+  try {
+    const list = JSON.parse(sessionStorage.getItem(key));
+    return Array.isArray(list) ? list.filter(value => typeof value === "string").slice(0, 30) : [];
+  } catch {
+    return [];
+  }
+}
 
 function render(state, message) {
   const connected = state === "connected";
-  const connecting = state === "connecting";
   status.dataset.state = state;
   status.textContent = message;
-  screen.hidden = !connected && !connecting;
+  screen.hidden = !connected && state !== "connecting";
   welcome.hidden = !screen.hidden;
-  connect.disabled = connecting || !RFB;
+  connect.disabled = ["connecting", "closing", "resetting"].includes(state) || !RFB;
   connect.textContent = connected ? "Disconnect" : "Connect";
   for (const button of controls) button.disabled = !connected;
   fullscreen.disabled ||= !screen.requestFullscreen;
+}
+
+function activateIdleTimer() {
+  if (status.dataset.state !== "connected") return;
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => disconnect("Locked after 15 minutes of inactivity"), IDLE_MS);
 }
 
 function chord(keys) {
@@ -39,31 +64,69 @@ function chord(keys) {
   for (const key of [...keys].reverse()) session.sendKey(key, null, false);
 }
 
-connect.addEventListener("click", () => {
-  if (session) {
-    connect.disabled = true;
-    session.disconnect();
-    return;
+function sendText(text) {
+  for (const character of text) {
+    const point = character.codePointAt(0);
+    session.sendKey(point < 256 ? point : (0x01000000 | point), null);
   }
+}
+
+function navigate(value) {
+  chord(keyCombinations.tab);
+  chord(keyCombinations.address);
+  sendText(value);
+  session.sendKey(RETURN, null);
+  session.focus();
+}
+
+function disconnect(message) {
+  if (!session || ["closing", "resetting"].includes(status.dataset.state)) return;
+  disconnectMessage = message;
+  render("closing", "Disconnecting…");
+  session.disconnect();
+}
+
+function openDesktop() {
+  if (!RFB || session || booting) return;
   const url = new URL("/socket", location.href);
   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
   render("connecting", "Connecting to desktop…");
   try {
     session = new RFB(screen, url.href);
   } catch {
+    pendingDestination = undefined;
     render("error", "Desktop connection could not start");
     return;
   }
-
   session.scaleViewport = true;
   session.clipViewport = true;
-  session.addEventListener("connect", () => render("connected", "Desktop connected"));
+  session.addEventListener("connect", () => {
+    render("connected", "Desktop connected");
+    activateIdleTimer();
+    if (pendingDestination) {
+      navigate(pendingDestination);
+      pendingDestination = undefined;
+    }
+  });
   session.addEventListener("disconnect", ({ detail }) => {
     session = undefined;
+    pendingDestination = undefined;
+    clearTimeout(idleTimer);
+    if (keyboard.open) keyboard.close();
     screen.replaceChildren();
-    render(detail.clean ? "idle" : "error", detail.clean ? "Desktop disconnected" : "Desktop connection lost");
+    if (!booting) {
+      render(detail.clean ? "idle" : "error",
+        disconnectMessage ?? (detail.clean ? "Desktop disconnected" : "Desktop connection lost"));
+    }
+    disconnectMessage = undefined;
   });
-});
+}
+
+connect.addEventListener("click", () => session ? disconnect() : openDesktop());
+byId("home").addEventListener("click", () => disconnect());
+for (const event of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart"]) {
+  document.addEventListener(event, activateIdleTimer, { passive: true });
+}
 
 for (const button of shortcuts) {
   button.addEventListener("click", () => {
@@ -71,17 +134,7 @@ for (const button of shortcuts) {
     session.focus();
   });
 }
-
-check.addEventListener("click", () => {
-  chord(keyCombinations.tab);
-  chord(keyCombinations.address);
-  for (const character of "https://check.torproject.org/") {
-    session.sendKey(character.charCodeAt(0), null);
-  }
-  session.sendKey(RETURN, null);
-  session.focus();
-});
-
+check.addEventListener("click", () => navigate("https://check.torproject.org/"));
 fullscreen.addEventListener("click", async () => {
   try {
     await screen.requestFullscreen();
@@ -90,8 +143,165 @@ fullscreen.addEventListener("click", async () => {
     status.textContent = "Full screen unavailable";
   }
 });
+byId("keyboard").addEventListener("click", () => keyboard.showModal());
+byId("close-keyboard").addEventListener("click", () => keyboard.close());
+byId("keyboard-form").addEventListener("submit", event => {
+  event.preventDefault();
+  sendText(byId("typed").value);
+  byId("typed").value = "";
+});
+byId("enter").addEventListener("click", () => session.sendKey(RETURN, null));
+keyboard.addEventListener("close", () => { byId("typed").value = ""; });
 
-import("/novnc/core/rfb.js").then((module) => {
+async function request(path, options) {
+  const response = await fetch(path, { cache: "no-store", ...options });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error ?? `Request failed (${response.status})`);
+  }
+  return response.json();
+}
+
+async function pollTor() {
+  const element = byId("tor-state");
+  try {
+    const { tor, checkedAt } = await request("/api/status");
+    element.textContent = {
+      verified: "Tor route verified",
+      lost: "Tor connection lost",
+      connecting: "Tor connecting",
+    }[tor] ?? "Tor status unavailable";
+    element.title = checkedAt ? `Last check ${new Date(checkedAt * 1000).toLocaleTimeString()}` : "";
+  } catch {
+    element.textContent = "Tor status unavailable";
+    element.title = "";
+  }
+}
+void pollTor();
+setInterval(pollTor, 10000);
+
+function renderLists() {
+  sessionStorage.setItem("favorites", JSON.stringify(favorites));
+  sessionStorage.setItem("recent", JSON.stringify(recent));
+  for (const [id, values] of [["favorites", favorites], ["recent", recent]]) {
+    byId(id).replaceChildren(...values.map(value => {
+      const item = document.createElement("li");
+      const open = document.createElement("button");
+      open.textContent = value;
+      open.addEventListener("click", () => openFromStart(value));
+      item.append(open);
+      if (id === "favorites") {
+        const remove = document.createElement("button");
+        remove.textContent = "Remove";
+        remove.setAttribute("aria-label", `Remove ${value}`);
+        remove.addEventListener("click", () => {
+          favorites = favorites.filter(entry => entry !== value);
+          renderLists();
+        });
+        item.append(remove);
+      }
+      return item;
+    }));
+  }
+}
+
+function openFromStart(value) {
+  if (!RFB || booting || !value.trim()) return;
+  const url = webURL(value);
+  pendingDestination = url ?? value.trim();
+  if (url) {
+    recent = [url, ...recent.filter(entry => entry !== url)].slice(0, 8);
+    renderLists();
+  }
+  openDesktop();
+}
+byId("destination").addEventListener("submit", event => {
+  event.preventDefault();
+  openFromStart(byId("url").value);
+});
+byId("url").addEventListener("input", () => byId("url").setCustomValidity(""));
+byId("pin").addEventListener("click", () => {
+  const input = byId("url");
+  const url = webURL(input.value);
+  input.setCustomValidity(url ? "" : "Enter a website or .onion URL to pin it.");
+  if (!input.reportValidity()) return;
+  favorites = [url, ...favorites.filter(entry => entry !== url)].slice(0, 30);
+  renderLists();
+});
+renderLists();
+
+for (const operation of ["pull", "push"]) {
+  byId(operation).addEventListener("click", async () => {
+    const phrase = byId("phrase");
+    const label = byId("sync-status");
+    if (phrase.value.length < 12 || !globalThis.crypto?.subtle) {
+      label.textContent = "Use a secure connection and a passphrase of at least 12 characters.";
+      return;
+    }
+    const passphrase = phrase.value;
+    phrase.value = "";
+    byId("pull").disabled = true;
+    byId("push").disabled = true;
+    try {
+      if (operation === "pull") {
+        const record = await request("/api/bookmarks");
+        if (record) {
+          favorites = await decryptFavorites(record, passphrase);
+          revision = record.revision;
+          renderLists();
+        }
+        label.textContent = record ? "Favorites pulled." : "No encrypted favorites saved yet.";
+      } else {
+        const record = await encryptFavorites(favorites, passphrase, revision);
+        ({ revision } = await request("/api/bookmarks", {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(record),
+        }));
+        label.textContent = "Encrypted favorites saved.";
+      }
+    } catch (error) {
+      label.textContent = error.name === "OperationError" ? "Could not decrypt with that passphrase." : error.message;
+    } finally {
+      byId("pull").disabled = false;
+      byId("push").disabled = false;
+    }
+  });
+}
+
+byId("reset").addEventListener("click", async () => {
+  if (booting || !window.confirm("End the remote session and erase its tabs, cookies, browsing history, and downloads?")) return;
+  booting = true;
+  byId("reset").disabled = true;
+  render("resetting", "Ending session…");
+  try {
+    const { previousSession } = await request("/api/reset", { method: "POST", body: "" });
+    favorites = [];
+    recent = [];
+    revision = 0;
+    renderLists();
+    byId("url").value = "";
+    await new Promise(resolve => setTimeout(resolve, 3500));
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      try {
+        const status = await request("/api/status");
+        if (status.session !== previousSession) {
+          location.reload();
+          return;
+        }
+      } catch {
+        // The gateway may be waiting for the browser container to restart.
+      }
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+    render("error", "Workspace is restarting. Refresh to reconnect.");
+  } catch {
+    render(session ? "connected" : "error", "Could not confirm the session reset");
+  } finally {
+    booting = false;
+    byId("reset").disabled = false;
+  }
+});
+
+import("/novnc/core/rfb.js").then(module => {
   RFB = module.default;
   render("idle", "Desktop disconnected");
 }).catch(() => render("error", "Desktop client unavailable"));
