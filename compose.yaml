@@ -12,6 +12,7 @@ services:
       - ./app.css:/srv/web/app.css:ro
       - ./app.js:/srv/web/app.js:ro
       - ./favorites.js:/srv/web/favorites.js:ro
+      - ./passkey-ui.js:/srv/web/passkey-ui.js:ro
     networks:
       - edge
       - isolated
@@ -22,6 +23,8 @@ services:
 
   browser:
     environment:
+      VELVET_PASSKEY_ORIGIN: ${VELVET_PASSKEY_ORIGIN:-}
+      VELVET_IDLE_SECONDS: ${VELVET_IDLE_SECONDS:-900}
       VELVET_TOR_IP: ${VELVET_SUBNET_PREFIX:-172.29.196}.10
     volumes:
       - bookmark-state:/var/lib/velvet
@@ -35,9 +38,10 @@ services:
     extra_hosts:
       velvet-tor.internal: ${VELVET_SUBNET_PREFIX:-172.29.196}.10
     tmpfs:
-      - /home/browser:uid=10001,gid=10001,mode=0700,size=1073741824
+      - /home/browser:uid=10001,gid=10001,mode=0700,size=${VELVET_STORAGE_BYTES:-1073741824}
     shm_size: 512m
-    mem_limit: 2g
+    mem_limit: ${VELVET_MEMORY:-2g}
+    cpus: ${VELVET_CPUS:-2.0}
     pids_limit: 512
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]

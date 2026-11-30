@@ -14,10 +14,14 @@
     <p class="status" id="tor-state" role="status">Checking Tor route…</p>
     <button id="connect" type="button" disabled>Connect</button>
   </header>
+  <aside id="tor-notice" role="status" hidden></aside>
   <main>
     <article id="welcome">
       <h2>Open your remote browser</h2>
       <p>Search, open websites, or enter an onion address in the remote Firefox address bar.</p>
+      <p id="lock-status" role="status"></p>
+      <button id="unlock" type="button" hidden>Unlock workspace</button>
+      <div id="launch-tools" hidden>
       <form id="destination">
         <label for="url">Website or search terms</label>
         <input id="url" required maxlength="2048" placeholder="example.org or a .onion address" autocomplete="off">
@@ -34,8 +38,12 @@
         <input id="phrase" type="password" minlength="12" autocomplete="off">
         <button id="pull" type="button">Pull</button>
         <button id="push" type="button">Push</button>
+        <button id="export" type="button">Export encrypted backup</button>
+        <label for="import">Restore encrypted backup</label>
+        <input id="import" type="file" accept=".json,application/json">
         <p id="sync-status" role="status"></p>
       </details>
+      </div>
     </article>
     <div id="screen" aria-label="Remote Firefox desktop" hidden></div>
   </main>
@@ -48,9 +56,20 @@
     <button id="check" type="button" disabled>Check Tor</button>
     <button id="keyboard" type="button" disabled>Keyboard</button>
     <button id="home" type="button" disabled>Start page</button>
+    <button id="lock" type="button" hidden>Lock workspace</button>
+    <button id="touch-help" type="button" disabled>Touch gestures</button>
     <button id="reset" type="button">End session</button>
     <button id="fullscreen" type="button" disabled>Full screen</button>
   </footer>
+  <dialog id="touch-dialog">
+    <h2>Touch gestures</h2>
+    <ul>
+      <li>Pinch two fingers to zoom supported pages.</li>
+      <li>Drag two fingers to scroll.</li>
+      <li>Tap with two fingers for a remote right-click.</li>
+    </ul>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
   <dialog id="keyboard-dialog">
     <form id="keyboard-form">
       <label for="typed">Type into Firefox</label>

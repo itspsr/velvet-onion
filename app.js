@@ -1,3 +1,4 @@
+import { getPasskey } from "./passkey-ui.js";
 import { webURL, encryptFavorites, decryptFavorites } from "./favorites.js";
 
 const byId = id => document.getElementById(id);
@@ -9,11 +10,16 @@ const check = byId("check");
 const fullscreen = byId("fullscreen");
 const keyboard = byId("keyboard-dialog");
 const shortcuts = [...document.querySelectorAll("[data-shortcut]")];
-const controls = [...shortcuts, check, fullscreen, byId("home"), byId("keyboard")];
+const controls = [...shortcuts, check, fullscreen, byId("home"), byId("keyboard"), byId("touch-help")];
 const CTRL = 0xffe3;
 const SHIFT = 0xffe1;
 const RETURN = 0xff0d;
-const IDLE_MS = 15 * 60 * 1000;
+let idleSeconds = 900;
+let passkeyEnabled = false;
+let unlocked = false;
+let lastTouch = 0;
+let pollInFlight = false;
+let lockKnown = false;
 const keyCombinations = {
   address: [CTRL, 0x6c],
   tab: [CTRL, 0x74],
@@ -47,7 +53,8 @@ function render(state, message) {
   status.textContent = message;
   screen.hidden = !connected && state !== "connecting";
   welcome.hidden = !screen.hidden;
-  connect.disabled = ["connecting", "closing", "resetting"].includes(state) || !RFB;
+  connect.disabled = ["connecting", "closing", "resetting"].includes(state) || !RFB || !lockKnown ||
+    (passkeyEnabled && !unlocked);
   connect.textContent = connected ? "Disconnect" : "Connect";
   for (const button of controls) button.disabled = !connected;
   fullscreen.disabled ||= !screen.requestFullscreen;
@@ -56,7 +63,15 @@ function render(state, message) {
 function activateIdleTimer() {
   if (status.dataset.state !== "connected") return;
   clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => disconnect("Locked after 15 minutes of inactivity"), IDLE_MS);
+  idleTimer = setTimeout(() => {
+    if (passkeyEnabled) void lockWorkspace();
+    else disconnect("Disconnected after inactivity");
+  }, idleSeconds * 1000);
+  const now = Date.now();
+  if (passkeyEnabled && unlocked && now - lastTouch >= 10000) {
+    lastTouch = now;
+    void request("/api/touch", { method: "POST" }).catch(pollTor);
+  }
 }
 
 function chord(keys) {
@@ -87,7 +102,7 @@ function disconnect(message) {
 }
 
 function openDesktop() {
-  if (!RFB || session || booting) return;
+  if (!RFB || !lockKnown || session || booting || (passkeyEnabled && !unlocked)) return;
   const url = new URL("/socket", location.href);
   url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
   render("connecting", "Connecting to desktop…");
@@ -143,6 +158,7 @@ fullscreen.addEventListener("click", async () => {
     status.textContent = "Full screen unavailable";
   }
 });
+byId("touch-help").addEventListener("click", () => byId("touch-dialog").showModal());
 byId("keyboard").addEventListener("click", () => keyboard.showModal());
 byId("close-keyboard").addEventListener("click", () => keyboard.close());
 byId("keyboard-form").addEventListener("submit", event => {
@@ -162,21 +178,76 @@ async function request(path, options) {
   return response.json();
 }
 
-async function pollTor() {
-  const element = byId("tor-state");
+async function lockWorkspace() {
   try {
-    const { tor, checkedAt } = await request("/api/status");
-    element.textContent = {
-      verified: "Tor route verified",
-      lost: "Tor connection lost",
-      connecting: "Tor connecting",
-    }[tor] ?? "Tor status unavailable";
-    element.title = checkedAt ? `Last check ${new Date(checkedAt * 1000).toLocaleTimeString()}` : "";
-  } catch {
-    element.textContent = "Tor status unavailable";
-    element.title = "";
+    await request("/api/lock", { method: "POST" });
+    await pollTor();
+  } catch (error) {
+    disconnect("Viewer disconnected");
+    byId("lock-status").textContent = error.message;
   }
 }
+
+function updateLock(info) {
+  lockKnown = true;
+  passkeyEnabled = info.passkeyEnabled;
+  unlocked = info.unlocked;
+  idleSeconds = info.idleSeconds ?? 900;
+  byId("unlock").hidden = !passkeyEnabled || unlocked;
+  byId("unlock").textContent = info.enrolled ? "Unlock with passkey" : "Enroll a passkey";
+  byId("lock").hidden = !passkeyEnabled || !unlocked;
+  byId("launch-tools").hidden = passkeyEnabled && !unlocked;
+  byId("reset").disabled = booting || (passkeyEnabled && !unlocked);
+  if (passkeyEnabled && !unlocked && session) disconnect("Workspace locked");
+  if (!session && !booting) connect.disabled = !RFB || (passkeyEnabled && !unlocked);
+}
+
+async function pollTor() {
+  if (pollInFlight) return;
+  pollInFlight = true;
+  const element = byId("tor-state");
+  const notice = byId("tor-notice");
+  try {
+    const info = await request("/api/status");
+    const { tor, checkedAt, lastVerifiedAt } = info;
+    updateLock(info);
+    element.textContent = {
+      verified: "Tor route verified", lost: "Tor connection lost", connecting: "Tor connecting",
+    }[tor] ?? "Tor status unavailable";
+    element.title = checkedAt ? `Last check ${new Date(checkedAt * 1000).toLocaleTimeString()}` : "";
+    notice.hidden = tor === "verified";
+    notice.textContent = tor === "lost"
+      ? `Tor is unavailable. Last verified at ${new Date(lastVerifiedAt * 1000).toLocaleTimeString()}. Waiting for recovery.`
+      : "Waiting for the Tor route to verify.";
+  } catch {
+    element.textContent = "Tor status unavailable";
+    notice.textContent = "The workspace status could not be reached. Retrying automatically.";
+    notice.hidden = false;
+    element.title = "";
+  } finally {
+    pollInFlight = false;
+  }
+}
+byId("lock").addEventListener("click", lockWorkspace);
+byId("unlock").addEventListener("click", async () => {
+  const button = byId("unlock");
+  const status = byId("lock-status");
+  button.disabled = true;
+  try {
+    if (!window.PublicKeyCredential) throw new Error("Passkeys require HTTPS and a supported browser.");
+    const options = await request("/api/passkey/options", { method: "POST" });
+    const credential = await getPasskey(options);
+    await request("/api/passkey/verify", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(credential),
+    });
+    status.textContent = "Workspace unlocked.";
+    await pollTor();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 void pollTor();
 setInterval(pollTor, 10000);
 
@@ -229,6 +300,46 @@ byId("pin").addEventListener("click", () => {
   renderLists();
 });
 renderLists();
+
+async function backup(operation, file) {
+  const phrase = byId("phrase");
+  const label = byId("sync-status");
+  if (phrase.value.length < 12 || !globalThis.crypto?.subtle) {
+    label.textContent = "Enter the backup passphrase (at least 12 characters).";
+    return;
+  }
+  const passphrase = phrase.value;
+  phrase.value = "";
+  try {
+    if (operation === "export") {
+      const payload = await encryptFavorites(favorites, passphrase, 0);
+      const href = URL.createObjectURL(new Blob([JSON.stringify({ format: "velvet-favorites-v1", payload })],
+        { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = href;
+      link.download = "velvet-favorites.encrypted.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
+      label.textContent = "Encrypted backup exported.";
+    } else {
+      if (!file || file.size > 128 * 1024) throw new Error("Choose a valid encrypted backup under 128 KiB.");
+      const { format, payload } = JSON.parse(await file.text());
+      if (format !== "velvet-favorites-v1") throw new Error("Unsupported backup format.");
+      const restored = await decryptFavorites(payload, passphrase);
+      favorites = [...new Set([...restored, ...favorites])].slice(0, 30);
+      renderLists();
+      label.textContent = "Favorites restored to this device.";
+    }
+  } catch (error) {
+    label.textContent = error.name === "OperationError" ? "Could not decrypt with that passphrase." : error.message;
+  }
+}
+byId("export").addEventListener("click", () => backup("export"));
+byId("import").addEventListener("change", event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (file) void backup("import", file);
+});
 
 for (const operation of ["pull", "push"]) {
   byId(operation).addEventListener("click", async () => {

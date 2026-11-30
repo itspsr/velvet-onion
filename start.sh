@@ -21,8 +21,16 @@ done
 xdpyinfo >/dev/null
 
 openbox &
-x11vnc -display "$DISPLAY" -localhost -rfbport 5900 -forever -shared -nopw -noxdamage -nosel -noprimary &
+(
+  while true; do
+    x11vnc -display "$DISPLAY" -localhost -rfbport 5900 -forever -shared -nopw -noxdamage -nosel -noprimary &
+    vnc_pid=$!
+    printf '%s\n' "$vnc_pid" > "$HOME/.vnc-pid"
+    wait "$vnc_pid" || true
+    sleep 0.2
+  done
+) &
 websockify --web /usr/share/novnc 6080 127.0.0.1:5900 &
-python3 /opt/velvet/control.py &
+/opt/velvet-venv/bin/python /opt/velvet/control.py &
 firefox-esr --no-remote --profile "$profile" about:blank &
 wait -n

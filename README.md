@@ -32,9 +32,12 @@ The preview and GIF illustrate the workflow using sample content.
 | Full screen and reconnect | Expand the stream or disconnect and reconnect to the same running desktop. |
 | Session reset | **End session** restarts the remote browser and clears its profile and downloads. |
 | Live status | Tor route checks run independently of the desktop stream. |
-| Mobile and inactivity | Use noVNC touch gestures and **Keyboard** to type. The current viewer disconnects after 15 minutes without input. |
+| Mobile and inactivity | Use noVNC touch gestures and **Keyboard** to type. Set the inactivity window per deployment. |
+| Workspace lock | Require an enrolled passkey to resume the live desktop after manual or automatic lock. |
+| Tor recovery | See the last verified route time during an outage and live recovery status. |
+| Admin dashboard | Provision, pause, resume, and restart named workspaces from a loopback-only dashboard. |
 | Favorites | Pin sites or onion links in the start page. Recent links cover URLs opened from that page. |
-| Encrypted sync | Push or pull portal favorites using a shared passphrase. |
+| Encrypted sync and backups | Push, pull, export, or restore portal favorites with a passphrase. |
 | Individual workspaces | Deploy a separate browser, Tor process, volume, and network per user. |
 
 ## Quick start
@@ -70,7 +73,28 @@ bash workspace.sh status alice 1
 
 Each user connects to their own loopback port through an SSH tunnel or authorized HTTPS hostname. Host administrators retain access to the containers. Use separate VMs if your users require a stronger trust boundary than one Docker host provides.
 
-## Passkey login over HTTPS
+## Workspace lock over HTTPS
+
+Set `VELVET_PASSKEY_ORIGIN=https://workspace.example.org` in the browser deployment environment and recreate the browser container. Use the exact HTTPS origin with no trailing slash. Configure the reverse proxy first and keep the origin stable because passkeys are bound to their site. Set `VELVET_IDLE_SECONDS` between 60 and 86400 (default 900).
+
+Sign in to the protected gateway and choose **Enroll a passkey** on first use. Enrollment is available to the first authenticated person on that workspace. After enrollment, **Lock workspace** and the server-side inactivity timer invalidate its viewer lease and disconnect desktop clients. Unlocking requires a fresh WebAuthn assertion with user verification. The remote Firefox process and profile continue running while locked. The current release supports one enrolled credential per workspace. In a deployment without a passkey origin, inactivity disconnects the viewer and the gateway's existing authentication applies.
+
+## Admin dashboard
+
+The dashboard runs separately on the Docker host and has the Docker privileges of that host user. Keep it behind an SSH tunnel on port 8099. Give each named workspace a separate password file and slot before provisioning it.
+
+```bash
+install -d -m 0700 workspaces
+printf 'alice:%s\n' "$(openssl passwd -apr1)" > workspaces/alice.htpasswd
+chmod 644 workspaces/alice.htpasswd
+read -rs -p 'Admin password (24+ random characters): ' VELVET_ADMIN_PASSWORD
+export VELVET_ADMIN_PASSWORD
+python3 admin.py
+```
+
+Open `http://127.0.0.1:8099` and sign in as `admin`. Register a unique user and slot, set browser CPU, RAM, and temporary profile storage, then select **Provision**. The same table can pause, resume, and restart that workspace. Profile quota covers the browser tmpfs. The encrypted favorites volume and Tor state are separate.
+
+## Optional gateway login with authentik
 
 The [Caddy example](Caddyfile.passkeys) delegates authentication to an authentik outpost. The default SSH tunnel deployment continues to use HTTP Basic authentication. For passkey access:
 
@@ -81,7 +105,7 @@ The [Caddy example](Caddyfile.passkeys) delegates authentication to an authentik
 
 ## Encrypted favorites
 
-The start page keeps favorites and recent URLs in the current viewer tab's session storage. **Push** encrypts only pinned favorites with AES-GCM and a key derived from your passphrase. On another device, sign into the same workspace and **Pull** with that passphrase. Sync is explicit and conflicts require pulling first. Native Firefox bookmarks, browsing history and recent URLs stay outside sync. The encrypted copy survives a remote session reset. Use a strong unique passphrase. The server operator controls the client code delivered to your device.
+The start page keeps favorites and recent URLs in the current viewer tab's session storage. **Push** encrypts only pinned favorites with AES-GCM and a key derived from your passphrase. On another device, sign into the same workspace and **Pull** with that passphrase. Sync is explicit and conflicts require pulling first. Native Firefox bookmarks, browsing history and recent URLs stay outside sync. The encrypted copy survives a remote session reset. **Export encrypted backup** downloads a portable encrypted file. **Restore encrypted backup** decrypts it locally and merges its links into the current start page. Use a strong unique passphrase. The server operator controls the client code delivered to your device.
 
 ## Containers and deployment checks
 
@@ -91,7 +115,7 @@ The [container workflow](.github/workflows/containers.yml) builds and tests the 
 docker compose -f compose.yaml -f compose.images.yaml up -d --no-build --pull always
 ```
 
-If packages are pending or inaccessible, use the source build in Quick start. The workflow checks gateway authentication, the desktop WebSocket handshake, direct egress with Tor stopped, and the Tor status probe. The probe verifies the SOCKS route from the browser container. The in-browser **Check Tor** opens the Tor Project checker separately.
+If packages are pending or inaccessible, use the source build in Quick start. The workflow checks gateway authentication, the desktop WebSocket handshake, direct egress with Tor stopped, the Tor status probe, and session resets with synthetic tab, cookie-database, and download artifacts. The probe verifies the SOCKS route from the browser container. The in-browser **Check Tor** opens the Tor Project checker separately.
 
 ## How it works
 
@@ -99,7 +123,7 @@ If packages are pending or inaccessible, use the source build in Quick start. Th
 - Firefox runs on a Docker internal network. Its locked proxy settings send supported web requests and DNS to Tor through SOCKS5. WebRTC, HTTP/3, DNS-over-HTTPS, and DNS prefetch are disabled.
 - Tor connects to the public network through its own uplink. Its SOCKS listener is bound to the internal network and restricted to the Firefox container.
 - Every viewer connected to a particular workspace shares that workspace’s desktop. Provision individual workspaces for different users.
-- The browser home directory is temporary. Select **End session** to clear the remote profile, tabs, history, native bookmarks, and downloads. Inactivity disconnects the current viewer while preserving its desktop. Tor state persists in a separate volume.
+- The browser home directory is temporary. Select **End session** to clear the remote profile, tabs, history, native bookmarks, and downloads. Inactivity preserves the desktop and invalidates its viewing lease when passkeys are enabled. Tor state persists in a separate volume.
 
 For a domain-based deployment, use an HTTPS reverse proxy on the same host, preserve the external `Host`, overwrite `X-Forwarded-Proto` with `https`, and enable WebSocket upgrades. Keep the Compose gateway bound to loopback. Avoid anonymous public access.
 

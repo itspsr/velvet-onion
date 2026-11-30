@@ -38,3 +38,44 @@ if docker compose exec -T browser curl --noproxy '*' --silent --max-time 5 \
   echo 'Browser container reached the internet directly.' >&2
   exit 1
 fi
+
+# Seed representative state in the live profile then require a different browser
+# generation and an empty profile after the same endpoint the UI uses.
+docker compose exec -T browser /opt/velvet-venv/bin/python - <<'PY'
+from pathlib import Path
+import sqlite3
+
+home = Path.home()
+downloads = home / "Downloads"
+downloads.mkdir(exist_ok=True)
+(downloads / "velvet-reset-check.txt").write_text("synthetic download")
+session = home / "profile" / "sessionstore-backups"
+session.mkdir(exist_ok=True)
+(session / "velvet-reset-check.json").write_text('{"tabs":[{"url":"https://reset-check.invalid"}]}')
+with sqlite3.connect(home / "profile" / "cookies.sqlite", timeout=10) as db:
+    db.execute("CREATE TABLE velvet_reset_check (value TEXT)")
+    db.execute("INSERT INTO velvet_reset_check VALUES ('synthetic cookie')")
+PY
+old_session="$(curl -fsS -u test:velvet-ci-only -X POST -H "Origin: $base" "$base/api/reset" |
+  python3 -c 'import json,sys; print(json.load(sys.stdin)["previousSession"])')"
+new_session="$old_session"
+for attempt in {1..30}; do
+  if response="$(curl -fsS -u test:velvet-ci-only "$base/api/status" 2>/dev/null)"; then
+    new_session="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["session"])' <<<"$response")"
+    [[ "$new_session" == "$old_session" ]] || break
+  fi
+  sleep 1
+done
+[[ "$new_session" != "$old_session" ]]
+docker compose exec -T browser /opt/velvet-venv/bin/python - <<'PY'
+from pathlib import Path
+import sqlite3
+
+home = Path.home()
+assert not (home / "Downloads" / "velvet-reset-check.txt").exists()
+assert not (home / "profile" / "sessionstore-backups" / "velvet-reset-check.json").exists()
+cookies = home / "profile" / "cookies.sqlite"
+if cookies.exists():
+    with sqlite3.connect(f"file:{cookies}?mode=ro", uri=True) as db:
+        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name = 'velvet_reset_check'").fetchone()
+PY

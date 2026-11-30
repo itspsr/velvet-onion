@@ -18,6 +18,8 @@ jobs:
         run: |
           printf 'test:%s\n' "$(openssl passwd -apr1 velvet-ci-only)" > users.htpasswd
           docker compose up -d --build
+      - name: Verify passkey enrollment, assertion and lock expiry
+        run: docker compose exec -T -w /opt/velvet browser /opt/velvet-venv/bin/python - < passkey-test.py
       - name: Verify authentication, desktop and direct-network isolation
         run: bash integration-test.sh
       - name: Wait for and verify Tor routing

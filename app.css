@@ -6,7 +6,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
+body { margin: 0; min-height: 100dvh; display: grid; grid-template-rows: auto auto 1fr auto; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; padding: .75rem clamp(.75rem, 3vw, 2rem); background: #fcf9fc; }
 h1 { font-size: 1.05rem; margin: 0 auto 0 0; display: flex; align-items: center; gap: .5rem; }
 .mark { width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #743d88; border: .25rem double #fcf9fc; outline: 1px solid #743d88; }
@@ -19,7 +19,7 @@ button:focus-visible { outline: 2px solid #743d88; outline-offset: 2px; }
 button:disabled { opacity: .5; cursor: default; }
 #connect { color: #fff; background: #633578; border-color: #633578; }
 #connect:hover:not(:disabled) { background: #502862; }
-main { display: grid; min-height: 24rem; background: radial-gradient(ellipse at 75% 20%, #e0cce9, transparent 62%), #eee9ee; }
+main { grid-row: 3; display: grid; min-height: 24rem; background: radial-gradient(ellipse at 75% 20%, #e0cce9, transparent 62%), #eee9ee; }
 #welcome { align-self: center; justify-self: center; width: min(90%, 36rem); padding: clamp(1.1rem, 4vw, 2.3rem); background: #fcf9fc; border-radius: 1.4rem; }
 #welcome h2 { margin: 0 0 .75rem; font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -.035em; }
 #welcome p { margin: .6rem 0 0; line-height: 1.5; color: #55475a; }
@@ -41,3 +41,5 @@ dialog::backdrop { background: #241c2c80; }
   button { min-height: 44px; }
   #screen { touch-action: none; }
 }
+
+#tor-notice { padding: .55rem clamp(.75rem, 3vw, 2rem); background: #fff0dc; color: #6a411d; }
