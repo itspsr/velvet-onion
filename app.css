@@ -25,7 +25,7 @@ main { grid-row: 3; display: grid; min-height: 24rem; background: radial-gradien
 #welcome p { margin: .6rem 0 0; line-height: 1.5; color: #55475a; }
 #screen { min-width: 0; min-height: 0; background: #1d1922; }
 #screen:fullscreen { width: 100%; height: 100%; }
-.controls { border-top: 1px solid #e1d9e3; }
+.controls { grid-row: 4; border-top: 1px solid #e1d9e3; }
 #welcome { margin-block: 1rem; }
 #welcome h3 { font-size: .88rem; margin-bottom: .4rem; }
 #welcome ul { margin-block: .4rem; padding-left: 1.1rem; overflow-wrap: anywhere; }
@@ -42,4 +42,4 @@ dialog::backdrop { background: #241c2c80; }
   #screen { touch-action: none; }
 }
 
-#tor-notice { padding: .55rem clamp(.75rem, 3vw, 2rem); background: #fff0dc; color: #6a411d; }
+#tor-notice { grid-row: 2; padding: .55rem clamp(.75rem, 3vw, 2rem); background: #fff0dc; color: #6a411d; }
