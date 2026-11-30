@@ -52,7 +52,7 @@ downloads.mkdir(exist_ok=True)
 session = home / "profile" / "sessionstore-backups"
 session.mkdir(exist_ok=True)
 (session / "velvet-reset-check.json").write_text('{"tabs":[{"url":"https://reset-check.invalid"}]}')
-with sqlite3.connect(home / "profile" / "cookies.sqlite", timeout=10) as db:
+with sqlite3.connect(home / "profile" / "velvet-reset-cookies.sqlite", timeout=10) as db:
     db.execute("CREATE TABLE velvet_reset_check (value TEXT)")
     db.execute("INSERT INTO velvet_reset_check VALUES ('synthetic cookie')")
 PY
@@ -74,7 +74,7 @@ import sqlite3
 home = Path.home()
 assert not (home / "Downloads" / "velvet-reset-check.txt").exists()
 assert not (home / "profile" / "sessionstore-backups" / "velvet-reset-check.json").exists()
-cookies = home / "profile" / "cookies.sqlite"
+cookies = home / "profile" / "velvet-reset-cookies.sqlite"
 if cookies.exists():
     with sqlite3.connect(f"file:{cookies}?mode=ro", uri=True) as db:
         assert not db.execute("SELECT 1 FROM sqlite_master WHERE name = 'velvet_reset_check'").fetchone()
