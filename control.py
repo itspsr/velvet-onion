@@ -138,7 +138,7 @@ class Handler(BaseHTTPRequestHandler):
         with sync_lock:
             if not ending.is_set():
                 ending.set()
-                threading.Timer(0.5, os.kill, args=(1, signal.SIGTERM)).start()
+                threading.Timer(0.5, self.server.shutdown).start()
         self.respond(202, {"previousSession": state["session"]})
 
     def do_PUT(self):
