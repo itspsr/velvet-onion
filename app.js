@@ -379,7 +379,7 @@ for (const operation of ["pull", "push"]) {
 }
 
 byId("reset").addEventListener("click", async () => {
-  if (booting || !window.confirm("End the remote session and erase its tabs, cookies, browsing history, and downloads?")) return;
+  if (booting || !window.confirm("End this remote session? This permanently deletes files in the remote Downloads folder and clears open tabs, cookies, and browsing history. Save anything you need before continuing.")) return;
   booting = true;
   byId("reset").disabled = true;
   render("resetting", "Ending session…");
