@@ -40,6 +40,14 @@ The preview and GIF illustrate the workflow using sample content.
 | Encrypted sync and backups | Push, pull, export, or restore portal favorites with a passphrase. |
 | Individual workspaces | Deploy a separate browser, Tor process, volume, and network per user. |
 
+## One-file demo: Reconnect vs. End session
+
+Use a disposable workspace. **End session** deletes saved downloads in that workspace.
+
+1. Connect and open the [dummy text file](https://raw.githubusercontent.com/itspsr/velvet-onion/main/demo-download.txt) **inside remote Firefox**. Use Firefox’s **Save Page As** to save it as `demo-download.txt` in the remote `Downloads` folder. Open `file:///home/browser/Downloads/` in another remote tab and confirm the file is listed.
+2. Click **Disconnect**, then **Connect**. The same desktop and tabs return. Refresh the remote Downloads listing and confirm `demo-download.txt` is still there.
+3. Click **End session** and read the confirmation. It explicitly says files in the remote Downloads folder will be permanently deleted. Confirm, wait for the workspace to restart, then connect and open the Downloads path again. The dummy file is gone. Firefox may report that the folder doesn’t exist until you save another download.
+
 ## Quick start
 
 Download and extract the **Velvet Onion install ZIP** from [GitHub Releases](https://github.com/itspsr/velvet-onion/releases/latest), or clone this repository. Open a terminal in the extracted project directory.
