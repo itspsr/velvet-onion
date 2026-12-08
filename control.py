@@ -122,15 +122,17 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     self.respond(400, {"error": "Passkey verification failed. Start a new attempt."})
             return
-        if not self.require_unlock():
-            return
         if self.path in ("/api/lock", "/api/touch"):
             with lease_lock:
+                if not self.require_unlock():
+                    return
                 if self.path == "/api/lock":
                     workspace.lock()
                 else:
                     workspace.touch()
             self.respond(200, {})
+            return
+        if not self.require_unlock():
             return
         if self.path != "/api/reset":
             self.respond(404, {"error": "Unknown endpoint"})

@@ -137,6 +137,8 @@ For a domain-based deployment, use an HTTPS reverse proxy on the same host, pres
 
 ## Privacy and scope
 
+Firefox enables enhanced tracking protection, including known fingerprinting, cryptomining, and email trackers. Saved logins, form history, payment and address autofill, and speculative network connections are disabled. The gateway rate-limits passkey requests across each workspace and keeps the unlock cookie out of the desktop-stream backend. Passkey lease checks still receive the cookie. For access beyond an SSH tunnel, use an HTTPS reverse proxy with a dedicated workspace hostname.
+
 Velvet Onion uses Firefox ESR and lacks the official Tor Browser’s fingerprinting defenses and site-specific circuit isolation. The server operator can observe the remote desktop and session. Use [official Tor Browser](https://www.torproject.org/download/) on a trusted device for sensitive browsing. See the [Tor Project’s guidance on other browsers](https://support.torproject.org/tor-browser/security/using-tor-with-other-browsers/).
 
 Apple account sync, cross-device handoff, client file transfer, and audio streaming are outside the current feature set.
