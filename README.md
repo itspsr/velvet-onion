@@ -143,6 +143,12 @@ Velvet Onion uses Firefox ESR and lacks the official Tor Browser’s fingerprint
 
 Apple account sync, cross-device handoff, client file transfer, and audio streaming are outside the current feature set.
 
+## First test
+
+Download a disposable file, reconnect and check that it remains. End the session and open a new one to check that the file is gone.
+
+[Quick start](#quick-start) · [Explore more projects by Pratik Kumar](https://itspsr.github.io/projects.html#start-here)
+
 ## Contributing and license
 
 Open an issue with reproduction steps or submit a pull request. The project is licensed under [MIT](LICENSE). Firefox, Tor, noVNC, nginx, and other dependencies retain their own licenses.
