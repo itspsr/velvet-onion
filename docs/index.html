@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Velvet Onion — Self-hosted Remote Browser with Tor, Firefox & noVNC (Docker)</title>
+<meta name="description" content="Velvet Onion is a free open-source self-hosted remote browser: Firefox ESR streamed via noVNC from Docker, all traffic routed through Tor SOCKS5 including .onion sites. Passkey lock, per-user workspaces, 50 features.">
+<meta name="keywords" content="self-hosted remote browser, Tor browser alternative, Firefox ESR, noVNC, Docker, privacy browser, onion services, self-hosted Tor, remote desktop browser, open source">
+<link rel="canonical" href="https://itspsr.github.io/velvet-onion/index.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Velvet Onion">
+<meta property="og:title" content="Velvet Onion — Self-hosted Remote Browser with Tor, Firefox & noVNC (Docker)">
+<meta property="og:description" content="Velvet Onion is a free open-source self-hosted remote browser: Firefox ESR streamed via noVNC from Docker, all traffic routed through Tor SOCKS5 including .onion sites. Passkey lock, per-user workspaces, 50 features.">
+<meta property="og:url" content="https://itspsr.github.io/velvet-onion/index.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/itspsr/velvet-onion/main/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Velvet Onion — Self-hosted Remote Browser with Tor, Firefox & noVNC (Docker)">
+<meta name="twitter:description" content="Velvet Onion is a free open-source self-hosted remote browser: Firefox ESR streamed via noVNC from Docker, all traffic routed through Tor SOCKS5 including .onion sites. Passkey lock, per-user workspaces, 50 features.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/itspsr/velvet-onion/main/banner.png">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Velvet Onion","applicationCategory":"BrowserApplication","operatingSystem":"Linux (Docker)","softwareVersion":"0.5.0","license":"https://opensource.org/licenses/MIT","url":"https://itspsr.github.io/velvet-onion/","downloadUrl":"https://github.com/itspsr/velvet-onion/releases/latest","description":"Self-hosted remote browser: Firefox ESR streamed with noVNC from Docker, with all web traffic routed through Tor (SOCKS5), including v3 onion services.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Pratik Kumar","url":"https://github.com/itspsr"}}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="32" height="32"> Velvet Onion</a>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="features.html">Features</a><a href="index.html#install">Install</a><a href="index.html#faq">FAQ</a><a href="privacy.html">Privacy</a><a class="btn btn-sponsor" href="support.html">♥ Sponsor</a></nav></header>
+<main id="main">
+
+<section class="hero">
+<h1>Velvet Onion — self-hosted remote browser with Tor routing</h1>
+<p class="lede">Run <strong>Firefox ESR</strong> on your own server or cloud VM, stream it to any device with <strong>noVNC</strong>, and send all web traffic and DNS through <strong>Tor</strong> (SOCKS5) — including v3 <strong>.onion</strong> services. Docker Compose, passkey workspace lock, one isolated workspace per user. Free and open source (MIT).</p>
+<p class="cta"><a class="btn btn-primary" href="#install">Install in minutes</a> <a class="btn" href="features.html">All 50 features</a> <a class="btn btn-sponsor" href="support.html">♥ Sponsor</a></p>
+<img class="banner" src="https://raw.githubusercontent.com/itspsr/velvet-onion/main/banner.png" alt="Velvet Onion self-hosted Tor remote browser banner" loading="lazy">
+<p class="muted">Honest note: there is no hosted public demo — demo mode is something you self-host. Velvet Onion is not a replacement for the official Tor Browser (see <a href="#security">security scope</a>).</p>
+</section>
+<section id="why"><h2>Why self-host your browser?</h2>
+<div class="grid">
+<article class="card"><h3>Browse from anywhere</h3><p>Your browser lives on your server. Open it from a phone, tablet or a borrowed laptop — tabs, favorites and session stay on the server, not the device in your hand.</p></article>
+<article class="card"><h3>Tor by construction</h3><p>Firefox runs on an internal Docker network with locked proxy settings. Web traffic and DNS go through Tor; WebRTC, HTTP/3, DNS-over-HTTPS and DNS prefetch are disabled. If Tor stops, the browser has no direct route out.</p></article>
+<article class="card"><h3>Disposable when you want</h3><p>End session wipes the profile and downloads. Panic button and auto-wipe cover the moments in between. Encrypted favorites and session restore survive only with your passphrase.</p></article>
+<article class="card"><h3>Yours, not a SaaS</h3><p>No account with us, no telemetry, no hosted demo collecting your traffic. You run it, you operate it, you can read every line of the code.</p></article>
+</div></section>
+<section id="features"><h2>50 features in v0.5.0</h2>
+<p>Grouped below; the full table with implementation locations and honest status (included / experimental / config-template) is in <a href="https://github.com/itspsr/velvet-onion/blob/main/FEATURES.md">FEATURES.md</a> and on the <a href="features.html">features page</a>.</p>
+<h3>Tor &amp; privacy</h3><div class="grid">
+<article class="card"><h4>1. New Identity</h4><p>One-click new Tor circuit + cleared site data for a fresh identity.</p></article>
+<article class="card"><h4>2. Circuit panel</h4><p>See the current Tor circuit (guard / middle / exit, countries) for the session.</p></article>
+<article class="card"><h4>3. uBlock Origin</h4><p>uBlock Origin preinstalled in the remote Firefox profile.</p></article>
+<article class="card"><h4>4. Security levels</h4><p>Standard / Safer / Safest presets that tighten JavaScript and feature exposure.</p></article>
+<article class="card"><h4>5. Bridges (obfs4 / Snowflake) <span class="badge">Config / template</span></h4><p>Use obfs4 or Snowflake bridges where direct Tor access is blocked. Bring your own bridge lines.</p></article>
+<article class="card"><h4>6. Exit country <span class="badge">Config / template</span></h4><p>Optionally pin the Tor exit relay country (e.g. `{de}`). Fewer relays = less anonymity; use sparingly.</p></article>
+<article class="card"><h4>7. Onion-Location</h4><p>Detect and surface a site&#x27;s `.onion` version when it advertises Onion-Location.</p></article>
+<article class="card"><h4>8. Leak test</h4><p>Built-in check that DNS and web traffic really leave via Tor, with a plain pass/fail result.</p></article>
+<article class="card"><h4>9. Fingerprint toggle</h4><p>Reduce common fingerprinting signals (canvas, fonts, timezone/language hints). Not Tor Browser-grade uniformity — see limits.</p></article>
+<article class="card"><h4>10. Search engine choice</h4><p>Pick the default search engine (e.g. DuckDuckGo, Brave, Startpage, Mojeek) per workspace.</p></article>
+</div>
+<h3>Viewing &amp; experience</h3><div class="grid">
+<article class="card"><h4>11. Clipboard sync</h4><p>Copy/paste text between your device and the remote desktop (explicit, user-initiated).</p></article>
+<article class="card"><h4>12. Resolution / scaling</h4><p>Choose remote desktop resolution and fit-to-window scaling.</p></article>
+<article class="card"><h4>13. Quality / bandwidth saver</h4><p>Lower stream quality/compression settings for slow or metered connections.</p></article>
+<article class="card"><h4>14. PWA</h4><p>Install the workspace as a Progressive Web App on phone/desktop.</p></article>
+<article class="card"><h4>15. Dark / light theme</h4><p>Dark and light themes for the workspace shell.</p></article>
+<article class="card"><h4>16. Hindi / English UI</h4><p>Workspace interface in English or Hindi (हिन्दी).</p></article>
+<article class="card"><h4>17. Mobile toolbar</h4><p>Touch-friendly toolbar with keyboard, navigation and session actions on small screens.</p></article>
+</div>
+<h3>Session, bookmarks &amp; files</h3><div class="grid">
+<article class="card"><h4>18. Encrypted session restore</h4><p>Restore tabs/session from an encrypted snapshot protected by your passphrase.</p></article>
+<article class="card"><h4>19. Bookmark import / export</h4><p>Import/export bookmarks as standard HTML/JSON files.</p></article>
+<article class="card"><h4>20. Favorites folders &amp; tags</h4><p>Organise pinned favorites into folders with tags and search.</p></article>
+<article class="card"><h4>21. File download</h4><p>Download files from the remote browser to your own device.</p></article>
+<article class="card"><h4>22. File upload</h4><p>Upload a file from your device into the remote workspace.</p></article>
+<article class="card"><h4>23. Download manager</h4><p>List, pause/cancel where supported, and clean up remote downloads.</p></article>
+<article class="card"><h4>24. Screenshot</h4><p>Capture the remote page/desktop as a PNG saved to your device.</p></article>
+<article class="card"><h4>25. Save as PDF</h4><p>Save the current page as a PDF via Firefox print-to-PDF.</p></article>
+<article class="card"><h4>26. Audio (experimental) <span class="badge">Experimental</span></h4><p>Experimental audio overlay/flag only — no working sound path yet (noVNC limitation); groundwork for a future release.</p></article>
+<article class="card"><h4>27. Print to PDF</h4><p>Print flow that produces a PDF you download locally (no printer needed on the server).</p></article>
+</div>
+<h3>Safety &amp; access</h3><div class="grid">
+<article class="card"><h4>28. Panic button</h4><p>Instantly lock + wipe the session and disconnect all viewers.</p></article>
+<article class="card"><h4>29. Auto-wipe</h4><p>Automatically wipe profile/downloads after a configurable idle period.</p></article>
+<article class="card"><h4>30. Multiple passkeys</h4><p>Enroll more than one passkey per workspace (phone + laptop + security key).</p></article>
+<article class="card"><h4>31. Recovery codes</h4><p>One-time recovery codes if all passkeys are lost. Store them offline.</p></article>
+<article class="card"><h4>32. TOTP 2FA</h4><p>Optional time-based one-time codes (authenticator app) as a second factor.</p></article>
+<article class="card"><h4>33. Login alerts</h4><p>Get notified (webhook) on new sign-ins to a workspace.</p></article>
+<article class="card"><h4>34. Guest view-only link</h4><p>Time-limited, view-only guest link — guests can watch, not control. Treat the link like a password.</p></article>
+<article class="card"><h4>35. Activity log</h4><p>Per-workspace log of sign-ins, locks, wipes and admin actions.</p></article>
+</div>
+<h3>Admin &amp; operations</h3><div class="grid">
+<article class="card"><h4>36. Admin live stats</h4><p>Live CPU/RAM/session stats per workspace in the admin dashboard.</p></article>
+<article class="card"><h4>37. Workspace templates</h4><p>Create workspaces from templates (limits, search engine, security level, expiry).</p></article>
+<article class="card"><h4>38. Expiry / schedule</h4><p>Workspaces that expire or only run on a schedule (e.g. class hours).</p></article>
+<article class="card"><h4>39. Bulk CSV provisioning</h4><p>Provision many workspaces at once from a CSV file.</p></article>
+<article class="card"><h4>40. Encrypted backup / restore</h4><p>Export/import an encrypted backup of workspace config + favorites.</p></article>
+<article class="card"><h4>41. Update checker</h4><p>Notify when a newer Velvet Onion release is available. Never auto-updates silently.</p></article>
+<article class="card"><h4>42. Health alerts</h4><p>Webhook alerts when Tor, the browser, or a workspace becomes unhealthy.</p></article>
+</div>
+<h3>Deploy &amp; support</h3><div class="grid">
+<article class="card"><h4>43. install.sh installer</h4><p>Interactive installer: checks Docker, prompts for credentials, generates secrets, writes `.env`.</p></article>
+<article class="card"><h4>44. Cloud templates <span class="badge">Config / template</span></h4><p>Cloud-init / user-data templates for Hetzner, DigitalOcean and Oracle Cloud (ARM). Untested on real infra by us — review before use.</p></article>
+<article class="card"><h4>45. ARM64 / Raspberry Pi <span class="badge">Config / template</span></h4><p>Multi-arch images (`linux/amd64` + `linux/arm64`) for Pi and ARM cloud VMs.</p></article>
+<article class="card"><h4>46. Project website</h4><p>Documentation website with install guide, features, FAQ and support page.</p></article>
+<article class="card"><h4>47. Sponsor support</h4><p>GitHub Sponsors, Ko-fi and Buy Me a Coffee links; Sponsor button via FUNDING.yml.</p></article>
+<article class="card"><h4>48. Paid setup / support page</h4><p>Optional paid help enquiry page. Core stays free and open source forever; no checkout, no invented prices.</p></article>
+<article class="card"><h4>49. Extension allowlist</h4><p>Admin-controlled allowlist for Firefox extensions beyond the bundled set.</p></article>
+<article class="card"><h4>50. Demo mode</h4><p>Self-hosted demo mode with a disposable workspace you run yourself. There is NO hosted public demo.</p></article>
+</div>
+</section>
+<section id="how"><h2>How it works</h2>
+<ol>
+<li><strong>Gateway</strong> — nginx authenticates you (HTTP Basic, plus optional passkeys / TOTP) on a loopback-only port and serves the workspace shell.</li>
+<li><strong>Desktop stream</strong> — noVNC streams the remote Firefox desktop over a same-origin-checked WebSocket.</li>
+<li><strong>Isolated browser</strong> — Firefox ESR runs on a Docker internal network with no direct internet route; its locked settings send web requests and DNS to Tor via SOCKS5.</li>
+<li><strong>Tor</strong> — a separate Tor container (client-only) is the only way out, for clearnet sites and v3 onion services alike. Optional obfs4/Snowflake bridges and exit-country pinning are config you set.</li>
+<li><strong>Per-user workspaces</strong> — each user gets their own browser, Tor process, volumes and network, managed from a loopback-only admin dashboard.</li>
+</ol></section>
+<section id="install"><h2>Install</h2>
+<p>Linux host with Docker Engine, Docker Compose 2.33.1+ and OpenSSL.</p>
+<pre><code>git clone https://github.com/itspsr/velvet-onion.git
+cd velvet-onion
+bash install.sh</code></pre>
+<p>The interactive installer checks Docker, asks for a username/password and port, generates the Tor control password and other secrets, writes a protected <code>.env</code> (chmod 600) and <code>users.htpasswd</code>, and can start the stack for you. Then open <code>http://127.0.0.1:8080</code> — or tunnel from your laptop:</p>
+<pre><code>ssh -N -L 8080:127.0.0.1:8080 user@your-server</code></pre>
+<p>Prefer manual setup, cloud templates (Hetzner / DigitalOcean / Oracle ARM — untested templates, review first), or ARM64/Raspberry Pi images? See the <a href="https://github.com/itspsr/velvet-onion#quick-start">README quick start</a> and <a href="https://github.com/itspsr/velvet-onion/tree/main/cloud">cloud/</a>.</p>
+</section>
+<section id="security"><h2>Security &amp; privacy — honest scope</h2>
+<ul>
+<li><strong>Not Tor Browser.</strong> Velvet Onion uses Firefox ESR and lacks the official Tor Browser's fingerprinting uniformity and per-site circuit isolation. For sensitive browsing, use <a href="https://www.torproject.org/download/">Tor Browser</a> on a trusted device.</li>
+<li><strong>The operator can see the desktop.</strong> Whoever runs the server can observe the remote session. Self-host it, or only use a workspace run by someone you fully trust.</li>
+<li><strong>Network isolation is real, fingerprinting limits are real too.</strong> Traffic/DNS are forced through Tor and direct egress is blocked, but websites can still fingerprint the remote Firefox more easily than Tor Browser.</li>
+<li><strong>Secrets stay yours.</strong> Passkeys, recovery codes, TOTP, guest links and the Tor control password are powerful — treat guest links and recovery codes like passwords, keep the gateway on loopback or behind HTTPS, and never expose the Tor control port.</li>
+</ul></section>
+<section id="faq"><h2>FAQ</h2>
+<details><summary>Is there a hosted demo I can try?</summary><p>No. There is no hosted public demo. Demo mode (<code>VELVET_DEMO_MODE=1</code>) is a disposable workspace you self-host.</p></details>
+<details><summary>Can I open .onion sites?</summary><p>Yes — v3 onion services work through the same Tor SOCKS5 route, and Onion-Location is surfaced when a clearnet site advertises its onion version.</p></details>
+<details><summary>Does it work on a Raspberry Pi / ARM64?</summary><p>Multi-arch images (linux/amd64 + linux/arm64) are published by CI. ARM performance depends on your board; this is config/CI support, not maintainer-verified on every Pi model.</p></details>
+<details><summary>Tor is blocked on my network. Bridges?</summary><p>Yes — supply bridge lines via <code>VELVET_BRIDGES</code> (obfs4 bundled; snowflake needs a client binary). You bring your own bridges; we don't ship or verify them.</p></details>
+<details><summary>Is audio supported?</summary><p>Not yet. <code>VELVET_AUDIO_EXPERIMENTAL=1</code> enables only the experimental overlay/flag; there is no sound path in this release.</p></details>
+<details><summary>Is it free?</summary><p>Yes — MIT licensed, core free forever. Optional sponsorship and paid setup/support enquiries are on the <a href="support.html">support page</a>; they never unlock features.</p></details>
+</section>
+<section id="support"><h2>Support the project</h2>
+<p>If Velvet Onion is useful to you, consider sponsoring development — it keeps the core free for everyone.</p>
+<p><a class="btn btn-sponsor" href="https://github.com/sponsors/itspsr">GitHub Sponsors</a> <a class="btn" href="https://ko-fi.com/bharatboxcloud">Ko-fi</a> <a class="btn" href="https://buymeacoffee.com/Bharatboxcloud">Buy Me a Coffee</a></p>
+</section>
+
+</main>
+<footer><p>Velvet Onion — free &amp; open source (MIT). Core is free forever.</p>
+<p><a href="https://github.com/itspsr/velvet-onion">GitHub</a> · <a href="features.html">Features</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> · <a href="https://github.com/sponsors/itspsr">GitHub Sponsors</a> · <a href="https://ko-fi.com/bharatboxcloud">Ko-fi</a> · <a href="https://buymeacoffee.com/Bharatboxcloud">Buy Me a Coffee</a></p>
+<p class="muted">Not affiliated with the Tor Project or Mozilla. Firefox and Tor are trademarks of their respective owners. Velvet Onion is not a replacement for Tor Browser.</p></footer>
+<script src="assets/main.js" defer></script>
+</body>
+</html>

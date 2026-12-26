@@ -1,3 +1,9 @@
+# Velvet Onion v0.5.0. Images are multi-arch clean (amd64 + arm64):
+# Debian bookworm packages only, no arch-specific binaries.
+# Optional env (see README): VELVET_TOR_CONTROL_PASSWORD_HASH (tor) +
+# VELVET_TOR_CONTROL_PASSWORD (browser) for New Identity, VELVET_BRIDGES /
+# VELVET_BRIDGES_FILE, VELVET_EXIT_COUNTRY, VELVET_DEMO_MODE,
+# VELVET_AUTO_WIPE_MINUTES, VELVET_WEBHOOK_URL, VELVET_TELEGRAM_*.
 services:
   gateway:
     environment:
@@ -13,6 +19,10 @@ services:
       - ./app.js:/srv/web/app.js:ro
       - ./favorites.js:/srv/web/favorites.js:ro
       - ./passkey-ui.js:/srv/web/passkey-ui.js:ro
+      - ./manifest.webmanifest:/srv/web/manifest.webmanifest:ro
+      - ./sw.js:/srv/web/sw.js:ro
+      - ./icon.svg:/srv/web/icon.svg:ro
+      - ./i18n.js:/srv/web/i18n.js:ro
     networks:
       - edge
       - isolated
@@ -26,8 +36,18 @@ services:
       VELVET_PASSKEY_ORIGIN: ${VELVET_PASSKEY_ORIGIN:-}
       VELVET_IDLE_SECONDS: ${VELVET_IDLE_SECONDS:-900}
       VELVET_TOR_IP: ${VELVET_SUBNET_PREFIX:-172.29.196}.10
+      VELVET_TOR_CONTROL_PASSWORD: ${VELVET_TOR_CONTROL_PASSWORD:-}
+      VELVET_DEMO_MODE: ${VELVET_DEMO_MODE:-}
+      VELVET_AUTO_WIPE_MINUTES: ${VELVET_AUTO_WIPE_MINUTES:-}
+      VELVET_AUDIO_EXPERIMENTAL: ${VELVET_AUDIO_EXPERIMENTAL:-}
+      VELVET_MAX_FILE_BYTES: ${VELVET_MAX_FILE_BYTES:-}
+      VELVET_WEBHOOK_URL: ${VELVET_WEBHOOK_URL:-}
+      VELVET_TELEGRAM_BOT_TOKEN: ${VELVET_TELEGRAM_BOT_TOKEN:-}
+      VELVET_TELEGRAM_CHAT_ID: ${VELVET_TELEGRAM_CHAT_ID:-}
     volumes:
       - bookmark-state:/var/lib/velvet
+      # Mounted so admin allowlist edits apply on browser restart.
+      - ./policies.json:/usr/lib/firefox-esr/distribution/policies.json:ro
     build:
       context: .
       dockerfile: Dockerfile.browser
@@ -50,6 +70,11 @@ services:
   tor:
     environment:
       VELVET_PREFIX: ${VELVET_SUBNET_PREFIX:-172.29.196}
+      VELVET_TOR_CONTROL_PASSWORD_HASH: ${VELVET_TOR_CONTROL_PASSWORD_HASH:-}
+      VELVET_BRIDGES: ${VELVET_BRIDGES:-}
+      VELVET_BRIDGES_FILE: ${VELVET_BRIDGES_FILE:-}
+      VELVET_EXIT_COUNTRY: ${VELVET_EXIT_COUNTRY:-}
+      VELVET_SNOWFLAKE_BIN: ${VELVET_SNOWFLAKE_BIN:-}
     build:
       context: .
       dockerfile: Dockerfile.tor

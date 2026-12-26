@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — Velvet Onion</title>
+<meta name="description" content="Velvet Onion privacy: static site with no cookies or analytics; self-hosted software with no telemetry, Tor-routed browsing, encrypted favorites.">
+<meta name="keywords" content="self-hosted remote browser, Tor browser alternative, Firefox ESR, noVNC, Docker, privacy browser, onion services, self-hosted Tor, remote desktop browser, open source">
+<link rel="canonical" href="https://itspsr.github.io/velvet-onion/privacy.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Velvet Onion">
+<meta property="og:title" content="Privacy — Velvet Onion">
+<meta property="og:description" content="Velvet Onion privacy: static site with no cookies or analytics; self-hosted software with no telemetry, Tor-routed browsing, encrypted favorites.">
+<meta property="og:url" content="https://itspsr.github.io/velvet-onion/privacy.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/itspsr/velvet-onion/main/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Privacy — Velvet Onion">
+<meta name="twitter:description" content="Velvet Onion privacy: static site with no cookies or analytics; self-hosted software with no telemetry, Tor-routed browsing, encrypted favorites.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/itspsr/velvet-onion/main/banner.png">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="32" height="32"> Velvet Onion</a>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="features.html">Features</a><a href="index.html#install">Install</a><a href="index.html#faq">FAQ</a><a href="privacy.html">Privacy</a><a class="btn btn-sponsor" href="support.html">♥ Sponsor</a></nav></header>
+<main id="main">
+<section><h1>Privacy</h1>
+<h2>This website</h2>
+<p>This is a static GitHub Pages site. It sets no cookies, runs no analytics and loads no trackers. The banner image is served from GitHub's raw content host; GitHub may log requests under its own privacy policy. Links to GitHub, Ko-fi and Buy Me a Coffee take you to those services, which have their own policies.</p>
+<h2>The Velvet Onion software</h2>
+<ul>
+<li><strong>Self-hosted:</strong> your browsing happens on a server you (or your operator) run. There is no Velvet Onion cloud, account, or telemetry phoning home. The optional update checker only asks GitHub whether a newer release exists.</li>
+<li><strong>Tor routing:</strong> web traffic and DNS from the remote Firefox go through Tor. Tor hides your server's IP from destination sites; it does not make you anonymous against every adversary, and Velvet Onion is not Tor Browser (see the <a href="index.html#security">security scope</a>).</li>
+<li><strong>Operator visibility:</strong> whoever operates the server can see the remote desktop and session. Only use workspaces you operate or fully trust.</li>
+<li><strong>Data at rest:</strong> the browser profile lives in temporary storage and is wiped on End session / panic / auto-wipe. Favorites and session snapshots are stored encrypted with your passphrase. Activity logs and admin stats stay on your server.</li>
+<li><strong>Alerts:</strong> login/health alerts only go to a webhook URL you configure; nothing is sent anywhere by default.</li>
+</ul>
+<p>Questions: open an issue on <a href="https://github.com/itspsr/velvet-onion/issues">GitHub</a> (no secrets, please).</p>
+</section>
+</main>
+<footer><p>Velvet Onion — free &amp; open source (MIT). Core is free forever.</p>
+<p><a href="https://github.com/itspsr/velvet-onion">GitHub</a> · <a href="features.html">Features</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> · <a href="https://github.com/sponsors/itspsr">GitHub Sponsors</a> · <a href="https://ko-fi.com/bharatboxcloud">Ko-fi</a> · <a href="https://buymeacoffee.com/Bharatboxcloud">Buy Me a Coffee</a></p>
+<p class="muted">Not affiliated with the Tor Project or Mozilla. Firefox and Tor are trademarks of their respective owners. Velvet Onion is not a replacement for Tor Browser.</p></footer>
+<script src="assets/main.js" defer></script>
+</body>
+</html>

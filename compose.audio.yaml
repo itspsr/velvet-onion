@@ -1,0 +1,13 @@
+# EXPERIMENTAL audio overlay — not part of the supported default stack.
+# x11vnc/noVNC carry no audio, so this only flags the feature in
+# /api/status (audioExperimental) and prepares the browser container for
+# a future PulseAudio-over-websocket sidecar. Do not expect sound yet.
+# Usage: docker compose -f compose.yaml -f compose.audio.yaml up -d
+services:
+  browser:
+    environment:
+      VELVET_AUDIO_EXPERIMENTAL: "1"
+    # Uncomment only on hosts that really have /dev/snd; compose fails
+    # to start when a required device is missing.
+    # devices:
+    #   - /dev/snd:/dev/snd

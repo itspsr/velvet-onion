@@ -1,0 +1,19 @@
+#cloud-config
+# Velvet Onion on Oracle Cloud Ampere A1 (ARM64) — UNTESTED TEMPLATE.
+# Read oracle-arm-notes.md first (firewall/security-list caveats).
+# Paste as user-data when creating the instance (Ubuntu ARM image).
+# IMPORTANT: replace CHANGE_ME password below, or remove the password env and
+# run install.sh interactively over SSH so no password sits in user-data.
+package_update: true
+package_upgrade: true
+packages:
+  - ca-certificates
+  - curl
+  - git
+  - openssl
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - systemctl enable --now docker
+  - git clone https://github.com/itspsr/velvet-onion.git /opt/velvet-onion
+  - cd /opt/velvet-onion && VELVET_INSTALL_USER=velvet VELVET_INSTALL_PASSWORD='CHANGE_ME_strong_unique_password' VELVET_PORT=8080 VELVET_INSTALL_START=1 bash install.sh
+  - echo "Velvet Onion installed (ARM64). Reach it via SSH tunnel: ssh -N -L 8080:127.0.0.1:8080 ubuntu@<instance>" > /home/ubuntu/velvet-onion-README.txt

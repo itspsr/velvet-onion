@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Features — Velvet Onion self-hosted Tor remote browser</title>
+<meta name="description" content="All 50 Velvet Onion v0.5.0 features: New Identity, circuit panel, bridges, passkeys, TOTP, guest links, admin stats, install.sh, cloud templates, ARM64 and more.">
+<meta name="keywords" content="self-hosted remote browser, Tor browser alternative, Firefox ESR, noVNC, Docker, privacy browser, onion services, self-hosted Tor, remote desktop browser, open source">
+<link rel="canonical" href="https://itspsr.github.io/velvet-onion/features.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Velvet Onion">
+<meta property="og:title" content="Features — Velvet Onion self-hosted Tor remote browser">
+<meta property="og:description" content="All 50 Velvet Onion v0.5.0 features: New Identity, circuit panel, bridges, passkeys, TOTP, guest links, admin stats, install.sh, cloud templates, ARM64 and more.">
+<meta property="og:url" content="https://itspsr.github.io/velvet-onion/features.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/itspsr/velvet-onion/main/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Features — Velvet Onion self-hosted Tor remote browser">
+<meta name="twitter:description" content="All 50 Velvet Onion v0.5.0 features: New Identity, circuit panel, bridges, passkeys, TOTP, guest links, admin stats, install.sh, cloud templates, ARM64 and more.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/itspsr/velvet-onion/main/banner.png">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="32" height="32"> Velvet Onion</a>
+<nav aria-label="Main"><a href="index.html">Home</a><a href="features.html">Features</a><a href="index.html#install">Install</a><a href="index.html#faq">FAQ</a><a href="privacy.html">Privacy</a><a class="btn btn-sponsor" href="support.html">♥ Sponsor</a></nav></header>
+<main id="main">
+<section><h1>All 50 features</h1>
+<p>Status is honest: <strong>Experimental</strong> = opt-in rough edges (audio). <strong>Config / template</strong> = bridges, cloud templates and ARM64 — configuration you apply on your own infrastructure, not verified on real cloud/ARM hardware by the maintainer. Demo mode is self-hosted; there is no hosted public demo.</p>
+<h3>Tor &amp; privacy</h3><div class="grid">
+<article class="card"><h4>1. New Identity</h4><p>One-click new Tor circuit + cleared site data for a fresh identity.</p></article>
+<article class="card"><h4>2. Circuit panel</h4><p>See the current Tor circuit (guard / middle / exit, countries) for the session.</p></article>
+<article class="card"><h4>3. uBlock Origin</h4><p>uBlock Origin preinstalled in the remote Firefox profile.</p></article>
+<article class="card"><h4>4. Security levels</h4><p>Standard / Safer / Safest presets that tighten JavaScript and feature exposure.</p></article>
+<article class="card"><h4>5. Bridges (obfs4 / Snowflake) <span class="badge">Config / template</span></h4><p>Use obfs4 or Snowflake bridges where direct Tor access is blocked. Bring your own bridge lines.</p></article>
+<article class="card"><h4>6. Exit country <span class="badge">Config / template</span></h4><p>Optionally pin the Tor exit relay country (e.g. `{de}`). Fewer relays = less anonymity; use sparingly.</p></article>
+<article class="card"><h4>7. Onion-Location</h4><p>Detect and surface a site&#x27;s `.onion` version when it advertises Onion-Location.</p></article>
+<article class="card"><h4>8. Leak test</h4><p>Built-in check that DNS and web traffic really leave via Tor, with a plain pass/fail result.</p></article>
+<article class="card"><h4>9. Fingerprint toggle</h4><p>Reduce common fingerprinting signals (canvas, fonts, timezone/language hints). Not Tor Browser-grade uniformity — see limits.</p></article>
+<article class="card"><h4>10. Search engine choice</h4><p>Pick the default search engine (e.g. DuckDuckGo, Brave, Startpage, Mojeek) per workspace.</p></article>
+</div>
+<h3>Viewing &amp; experience</h3><div class="grid">
+<article class="card"><h4>11. Clipboard sync</h4><p>Copy/paste text between your device and the remote desktop (explicit, user-initiated).</p></article>
+<article class="card"><h4>12. Resolution / scaling</h4><p>Choose remote desktop resolution and fit-to-window scaling.</p></article>
+<article class="card"><h4>13. Quality / bandwidth saver</h4><p>Lower stream quality/compression settings for slow or metered connections.</p></article>
+<article class="card"><h4>14. PWA</h4><p>Install the workspace as a Progressive Web App on phone/desktop.</p></article>
+<article class="card"><h4>15. Dark / light theme</h4><p>Dark and light themes for the workspace shell.</p></article>
+<article class="card"><h4>16. Hindi / English UI</h4><p>Workspace interface in English or Hindi (हिन्दी).</p></article>
+<article class="card"><h4>17. Mobile toolbar</h4><p>Touch-friendly toolbar with keyboard, navigation and session actions on small screens.</p></article>
+</div>
+<h3>Session, bookmarks &amp; files</h3><div class="grid">
+<article class="card"><h4>18. Encrypted session restore</h4><p>Restore tabs/session from an encrypted snapshot protected by your passphrase.</p></article>
+<article class="card"><h4>19. Bookmark import / export</h4><p>Import/export bookmarks as standard HTML/JSON files.</p></article>
+<article class="card"><h4>20. Favorites folders &amp; tags</h4><p>Organise pinned favorites into folders with tags and search.</p></article>
+<article class="card"><h4>21. File download</h4><p>Download files from the remote browser to your own device.</p></article>
+<article class="card"><h4>22. File upload</h4><p>Upload a file from your device into the remote workspace.</p></article>
+<article class="card"><h4>23. Download manager</h4><p>List, pause/cancel where supported, and clean up remote downloads.</p></article>
+<article class="card"><h4>24. Screenshot</h4><p>Capture the remote page/desktop as a PNG saved to your device.</p></article>
+<article class="card"><h4>25. Save as PDF</h4><p>Save the current page as a PDF via Firefox print-to-PDF.</p></article>
+<article class="card"><h4>26. Audio (experimental) <span class="badge">Experimental</span></h4><p>Experimental audio overlay/flag only — no working sound path yet (noVNC limitation); groundwork for a future release.</p></article>
+<article class="card"><h4>27. Print to PDF</h4><p>Print flow that produces a PDF you download locally (no printer needed on the server).</p></article>
+</div>
+<h3>Safety &amp; access</h3><div class="grid">
+<article class="card"><h4>28. Panic button</h4><p>Instantly lock + wipe the session and disconnect all viewers.</p></article>
+<article class="card"><h4>29. Auto-wipe</h4><p>Automatically wipe profile/downloads after a configurable idle period.</p></article>
+<article class="card"><h4>30. Multiple passkeys</h4><p>Enroll more than one passkey per workspace (phone + laptop + security key).</p></article>
+<article class="card"><h4>31. Recovery codes</h4><p>One-time recovery codes if all passkeys are lost. Store them offline.</p></article>
+<article class="card"><h4>32. TOTP 2FA</h4><p>Optional time-based one-time codes (authenticator app) as a second factor.</p></article>
+<article class="card"><h4>33. Login alerts</h4><p>Get notified (webhook) on new sign-ins to a workspace.</p></article>
+<article class="card"><h4>34. Guest view-only link</h4><p>Time-limited, view-only guest link — guests can watch, not control. Treat the link like a password.</p></article>
+<article class="card"><h4>35. Activity log</h4><p>Per-workspace log of sign-ins, locks, wipes and admin actions.</p></article>
+</div>
+<h3>Admin &amp; operations</h3><div class="grid">
+<article class="card"><h4>36. Admin live stats</h4><p>Live CPU/RAM/session stats per workspace in the admin dashboard.</p></article>
+<article class="card"><h4>37. Workspace templates</h4><p>Create workspaces from templates (limits, search engine, security level, expiry).</p></article>
+<article class="card"><h4>38. Expiry / schedule</h4><p>Workspaces that expire or only run on a schedule (e.g. class hours).</p></article>
+<article class="card"><h4>39. Bulk CSV provisioning</h4><p>Provision many workspaces at once from a CSV file.</p></article>
+<article class="card"><h4>40. Encrypted backup / restore</h4><p>Export/import an encrypted backup of workspace config + favorites.</p></article>
+<article class="card"><h4>41. Update checker</h4><p>Notify when a newer Velvet Onion release is available. Never auto-updates silently.</p></article>
+<article class="card"><h4>42. Health alerts</h4><p>Webhook alerts when Tor, the browser, or a workspace becomes unhealthy.</p></article>
+</div>
+<h3>Deploy &amp; support</h3><div class="grid">
+<article class="card"><h4>43. install.sh installer</h4><p>Interactive installer: checks Docker, prompts for credentials, generates secrets, writes `.env`.</p></article>
+<article class="card"><h4>44. Cloud templates <span class="badge">Config / template</span></h4><p>Cloud-init / user-data templates for Hetzner, DigitalOcean and Oracle Cloud (ARM). Untested on real infra by us — review before use.</p></article>
+<article class="card"><h4>45. ARM64 / Raspberry Pi <span class="badge">Config / template</span></h4><p>Multi-arch images (`linux/amd64` + `linux/arm64`) for Pi and ARM cloud VMs.</p></article>
+<article class="card"><h4>46. Project website</h4><p>Documentation website with install guide, features, FAQ and support page.</p></article>
+<article class="card"><h4>47. Sponsor support</h4><p>GitHub Sponsors, Ko-fi and Buy Me a Coffee links; Sponsor button via FUNDING.yml.</p></article>
+<article class="card"><h4>48. Paid setup / support page</h4><p>Optional paid help enquiry page. Core stays free and open source forever; no checkout, no invented prices.</p></article>
+<article class="card"><h4>49. Extension allowlist</h4><p>Admin-controlled allowlist for Firefox extensions beyond the bundled set.</p></article>
+<article class="card"><h4>50. Demo mode</h4><p>Self-hosted demo mode with a disposable workspace you run yourself. There is NO hosted public demo.</p></article>
+</div>
+<p>Implementation locations for every feature: <a href="https://github.com/itspsr/velvet-onion/blob/main/FEATURES.md">FEATURES.md on GitHub</a>.</p></section>
+</main>
+<footer><p>Velvet Onion — free &amp; open source (MIT). Core is free forever.</p>
+<p><a href="https://github.com/itspsr/velvet-onion">GitHub</a> · <a href="features.html">Features</a> · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> · <a href="https://github.com/sponsors/itspsr">GitHub Sponsors</a> · <a href="https://ko-fi.com/bharatboxcloud">Ko-fi</a> · <a href="https://buymeacoffee.com/Bharatboxcloud">Buy Me a Coffee</a></p>
+<p class="muted">Not affiliated with the Tor Project or Mozilla. Firefox and Tor are trademarks of their respective owners. Velvet Onion is not a replacement for Tor Browser.</p></footer>
+<script src="assets/main.js" defer></script>
+</body>
+</html>

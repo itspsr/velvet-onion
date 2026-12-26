@@ -1,8 +1,11 @@
+# Multi-arch clean: debian:bookworm-slim + tor/obfs4proxy exist for
+# amd64 and arm64; no architecture-specific binaries are copied in.
 FROM debian:bookworm-slim
 RUN apt-get update \
- && apt-get install -y --no-install-recommends tor ca-certificates \
+ && apt-get install -y --no-install-recommends tor obfs4proxy ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
  && install -d -m 0700 -o debian-tor -g debian-tor /var/lib/tor
 COPY torrc /etc/tor/torrc
+COPY --chmod=0755 tor-entrypoint.sh /usr/local/bin/tor-entrypoint.sh
 USER debian-tor
-ENTRYPOINT ["sh", "-ec", "sed \"s/172[.]29[.]196/${VELVET_PREFIX:-172.29.196}/g\" /etc/tor/torrc > /tmp/velvet-torrc; exec tor -f /tmp/velvet-torrc"]
+ENTRYPOINT ["/usr/local/bin/tor-entrypoint.sh"]

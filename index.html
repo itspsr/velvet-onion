@@ -1,10 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1e1b4b">
+  <meta name="description" content="Velvet Onion — your self-hosted remote browser over Tor.">
   <title>Velvet Onion</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/app.css">
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    try {
+      var savedTheme = localStorage.getItem("velvet-theme");
+      document.documentElement.dataset.theme =
+        savedTheme === "light" || savedTheme === "dark" ? savedTheme
+        : (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    } catch (e) { /* keep default */ }
+  </script>
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -12,71 +25,265 @@
     <h1><span class="mark" aria-hidden="true"></span>Velvet Onion</h1>
     <p class="status" id="status" role="status" data-state="idle">Desktop disconnected</p>
     <p class="status" id="tor-state" role="status">Checking Tor route…</p>
-    <button id="connect" type="button" disabled>Connect</button>
+    <p class="status" id="auto-wipe" role="status" hidden></p>
+    <p class="status" id="guest-badge" hidden data-i18n="guestMode">Guest view (read-only)</p>
+    <button id="new-identity" type="button" data-i18n="newIdentity">New identity</button>
+    <button id="tools-toggle" type="button" aria-expanded="false" aria-controls="tools" data-i18n="tools">Tools</button>
+    <button id="theme-toggle" type="button" data-i18n="theme">Theme</button>
+    <button id="lang-toggle" type="button" data-i18n="language">हिन्दी</button>
+    <button id="connect" type="button" disabled data-i18n="connect">Connect</button>
   </header>
+  <aside id="demo-banner" role="status" hidden>
+    <span data-i18n="demoBanner">Demo mode: this workspace auto-wipes, and encrypted sync and guest links are disabled.</span>
+    <span id="demo-wipe"></span>
+  </aside>
   <aside id="tor-notice" role="status" hidden></aside>
   <main>
     <article id="welcome">
-      <h2>Open your remote browser</h2>
-      <p>Search, open websites, or enter an onion address in the remote Firefox address bar.</p>
+      <h2 data-i18n="welcomeTitle">Open your remote browser</h2>
+      <p data-i18n="welcomeText">Search, open websites, or enter an onion address in the remote Firefox address bar.</p>
       <p id="lock-status" role="status"></p>
-      <button id="unlock" type="button" hidden>Unlock workspace</button>
+      <button id="unlock" type="button" hidden data-i18n="unlock">Unlock workspace</button>
+      <div id="alt-unlock" hidden>
+        <form id="recovery-verify-form">
+          <h3 data-i18n="recoveryVerifyTitle">Use a recovery code</h3>
+          <label for="recovery-code" data-i18n="recoveryCode">Recovery code</label>
+          <input id="recovery-code" autocomplete="one-time-code" maxlength="64">
+          <button type="submit" data-i18n="verify">Verify</button>
+        </form>
+        <form id="totp-verify-form">
+          <h3 data-i18n="totpVerifyTitle">Use an authenticator code</h3>
+          <label for="totp-code" data-i18n="totpCode">6-digit code</label>
+          <input id="totp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9 ]*">
+          <button type="submit" data-i18n="verify">Verify</button>
+        </form>
+        <p id="alt-unlock-status" role="status"></p>
+      </div>
       <div id="launch-tools" hidden>
       <form id="destination">
-        <label for="url">Website or search terms</label>
-        <input id="url" required maxlength="2048" placeholder="example.org or a .onion address" autocomplete="off">
-        <button type="submit">Open</button>
-        <button id="pin" type="button">Pin link</button>
+        <label for="url" data-i18n="destinationLabel">Website or search terms</label>
+        <input id="url" required maxlength="2048" data-i18n-placeholder="destinationPlaceholder"
+               placeholder="example.org or a .onion address" autocomplete="off">
+        <div class="pin-meta">
+          <span>
+            <label for="pin-folder" data-i18n="folder">Folder (optional)</label>
+            <input id="pin-folder" maxlength="60" autocomplete="off">
+          </span>
+          <span>
+            <label for="pin-tags" data-i18n="tags">Tags, comma separated (optional)</label>
+            <input id="pin-tags" maxlength="120" autocomplete="off">
+          </span>
+        </div>
+        <button type="submit" data-i18n="open">Open</button>
+        <button id="pin" type="button" data-i18n="pin">Pin link</button>
       </form>
-      <h3>Favorites</h3>
+      <p id="onion-hint" role="status" hidden>
+        <span data-i18n="onionAvailable">This site also has an onion address:</span>
+        <span id="onion-hint-url"></span>
+        <button id="onion-open" type="button" data-i18n="openOnion">Open onion version</button>
+      </p>
+      <h3 data-i18n="favorites">Favorites</h3>
+      <label for="folder-filter" data-i18n="folder">Folder (optional)</label>
+      <select id="folder-filter"><option value="" data-i18n="allFolders">All folders</option></select>
       <ul id="favorites"></ul>
-      <h3>Recently opened here</h3>
+      <h3 data-i18n="recent">Recently opened here</h3>
       <ul id="recent"></ul>
-      <details>
-        <summary>Encrypted favorites sync</summary>
-        <label for="phrase">Sync passphrase</label>
+      <details id="sync-details">
+        <summary data-i18n="syncTitle">Encrypted favorites sync</summary>
+        <label for="phrase" data-i18n="syncPhrase">Sync passphrase</label>
         <input id="phrase" type="password" minlength="12" autocomplete="off">
-        <button id="pull" type="button">Pull</button>
-        <button id="push" type="button">Push</button>
-        <button id="export" type="button">Export encrypted backup</button>
-        <label for="import">Restore encrypted backup</label>
+        <label class="check">
+          <input id="session-restore" type="checkbox">
+          <span data-i18n="sessionRestore">Include recent destinations in encrypted sync (session restore)</span>
+        </label>
+        <button id="pull" type="button" data-i18n="pull">Pull</button>
+        <button id="push" type="button" data-i18n="push">Push</button>
+        <button id="export" type="button" data-i18n="exportBackup">Export encrypted backup</button>
+        <label for="import" data-i18n="importBackup">Restore encrypted backup</label>
         <input id="import" type="file" accept=".json,application/json">
+        <label for="bookmark-import" data-i18n="bookmarkImport">Import bookmarks (HTML)</label>
+        <input id="bookmark-import" type="file" accept=".html,.htm,text/html">
+        <button id="bookmark-export" type="button" data-i18n="bookmarkExport">Export bookmarks (HTML)</button>
         <p id="sync-status" role="status"></p>
       </details>
       </div>
     </article>
     <div id="screen" aria-label="Remote Firefox desktop" hidden></div>
+
+    <aside id="tools" aria-label="Settings and tools" hidden>
+      <div class="tools-head">
+        <h2 data-i18n="tools">Tools</h2>
+        <button id="tools-close" type="button" data-i18n="close">Close</button>
+      </div>
+      <p id="tools-status" role="status"></p>
+
+      <section aria-labelledby="circuit-title">
+        <h3 id="circuit-title" data-i18n="circuit">Tor circuit</h3>
+        <dl class="kv">
+          <dt data-i18n="exitIp">Exit IP</dt><dd id="circuit-ip">—</dd>
+          <dt data-i18n="exitCountry">Exit country</dt><dd id="circuit-country">—</dd>
+          <dt data-i18n="bootstrap">Bootstrap</dt><dd id="circuit-bootstrap">—</dd>
+          <dt data-i18n="lastVerified">Last verified</dt><dd id="circuit-verified">—</dd>
+        </dl>
+        <ul id="circuit-hops"></ul>
+        <button id="circuit-refresh" type="button" data-i18n="refresh">Refresh</button>
+        <button id="new-identity-2" type="button" data-i18n="newIdentity">New identity</button>
+      </section>
+
+      <section aria-labelledby="security-title">
+        <h3 id="security-title" data-i18n="securitySearch">Security &amp; search</h3>
+        <label for="security-level" data-i18n="securityLevel">Security level</label>
+        <select id="security-level">
+          <option value="standard" data-i18n="standard">Standard</option>
+          <option value="safer" data-i18n="safer">Safer</option>
+          <option value="safest" data-i18n="safest">Safest</option>
+        </select>
+        <label for="search-engine" data-i18n="searchEngine">Search engine</label>
+        <select id="search-engine">
+          <option value="duckduckgo">DuckDuckGo</option>
+          <option value="duckduckgo-onion">DuckDuckGo (onion)</option>
+          <option value="brave">Brave Search</option>
+          <option value="startpage">Startpage</option>
+        </select>
+        <label class="check">
+          <input id="fingerprint" type="checkbox">
+          <span data-i18n="fingerprint">Fingerprint protection</span>
+        </label>
+        <p id="settings-status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="display-title">
+        <h3 id="display-title" data-i18n="display">Display</h3>
+        <label for="scaling" data-i18n="scaling">Resolution / scaling</label>
+        <select id="scaling">
+          <option value="fit" data-i18n="scaleFit">Scale to fit window</option>
+          <option value="resize" data-i18n="resizeRemote">Resize remote desktop</option>
+          <option value="actual" data-i18n="actualSize">Actual size (1:1)</option>
+        </select>
+        <label for="quality" data-i18n="quality">Quality</label>
+        <select id="quality">
+          <option value="saver" data-i18n="saver">Data saver</option>
+          <option value="balanced" data-i18n="balanced">Balanced</option>
+          <option value="sharp" data-i18n="sharp">Sharp</option>
+        </select>
+        <button id="audio" type="button" disabled data-i18n="audioExperimental">Audio (experimental)</button>
+        <p id="audio-note" role="status"></p>
+        <button id="screenshot-2" type="button" data-i18n="screenshot">Screenshot</button>
+        <button id="print-2" type="button" data-i18n="printPdf">Print / Save PDF</button>
+      </section>
+
+      <section aria-labelledby="clipboard-title">
+        <h3 id="clipboard-title" data-i18n="clipboard">Clipboard</h3>
+        <label for="clipboard-text" data-i18n="clipboardText">Clipboard text</label>
+        <textarea id="clipboard-text" rows="4" maxlength="100000"></textarea>
+        <button id="clipboard-copy" type="button" data-i18n="copyFromRemote">Copy from remote</button>
+        <button id="clipboard-paste" type="button" data-i18n="pasteToRemote">Paste to remote</button>
+        <button id="clipboard-type" type="button" data-i18n="typeIntoRemote">Type into remote</button>
+        <p id="clipboard-status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="files-title">
+        <h3 id="files-title" data-i18n="files">Files</h3>
+        <ul id="file-list"></ul>
+        <label for="file-upload" data-i18n="upload">Upload</label>
+        <input id="file-upload" type="file">
+        <button id="file-upload-btn" type="button" data-i18n="upload">Upload</button>
+        <button id="files-refresh" type="button" data-i18n="refresh">Refresh</button>
+        <p id="files-status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="leak-title">
+        <h3 id="leak-title" data-i18n="leakTest">Leak test</h3>
+        <button id="leak-run" type="button" data-i18n="runLeakTest">Run leak test</button>
+        <dl class="kv" id="leak-results"></dl>
+        <p id="leak-status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="guest-title">
+        <h3 id="guest-title" data-i18n="guestLink">Guest link (view only)</h3>
+        <label for="guest-minutes" data-i18n="guestMinutes">Guest link duration</label>
+        <select id="guest-minutes">
+          <option value="15">15 min</option>
+          <option value="30" selected>30 min</option>
+          <option value="60">60 min</option>
+          <option value="240">240 min</option>
+        </select>
+        <button id="guest-create" type="button" data-i18n="createGuest">Create guest link</button>
+        <input id="guest-url" readonly hidden aria-label="Guest link">
+        <button id="guest-copy" type="button" hidden data-i18n="copyLink">Copy link</button>
+        <p id="guest-status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="account-title">
+        <h3 id="account-title" data-i18n="accountSecurity">Passkeys, recovery &amp; authenticator</h3>
+        <button id="add-passkey" type="button" hidden data-i18n="addPasskey">Add another passkey</button>
+        <button id="recovery-generate" type="button" data-i18n="genRecovery">Generate recovery codes</button>
+        <div id="recovery-codes" hidden>
+          <p>Save these codes now — they are shown only once.</p>
+          <pre id="recovery-codes-text"></pre>
+          <button id="recovery-copy" type="button" data-i18n="copyCodes">Copy codes</button>
+          <button id="recovery-download" type="button" data-i18n="downloadCodes">Download codes</button>
+        </div>
+        <button id="totp-setup" type="button" data-i18n="setupTotp">Set up authenticator (TOTP)</button>
+        <div id="totp-secret-box" hidden>
+          <p>Add this secret to your authenticator app:</p>
+          <pre id="totp-secret"></pre>
+          <p id="totp-otpauth"></p>
+        </div>
+        <p id="account-status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="activity-title">
+        <h3 id="activity-title" data-i18n="loginActivity">Login activity</h3>
+        <ul id="login-activity" class="activity"></ul>
+        <h3 data-i18n="activityLog">Activity log</h3>
+        <ul id="activity-log" class="activity"></ul>
+        <button id="activity-refresh" type="button" data-i18n="refresh">Refresh</button>
+        <p id="activity-status" role="status"></p>
+      </section>
+
+      <section aria-labelledby="update-title">
+        <h3 id="update-title" data-i18n="updates">Updates</h3>
+        <p id="version-line"></p>
+        <button id="update-check" type="button" data-i18n="checkUpdates">Check for updates</button>
+        <p id="update-status" role="status"></p>
+      </section>
+    </aside>
   </main>
-  <footer class="bar controls" aria-label="Remote browser controls">
-    <button type="button" data-shortcut="address" disabled>Address</button>
-    <button type="button" data-shortcut="tab" disabled>New tab</button>
-    <button type="button" data-shortcut="bookmarks" disabled>Bookmarks</button>
-    <button type="button" data-shortcut="history" disabled>History</button>
-    <button type="button" data-shortcut="private" disabled>Private window</button>
-    <button id="check" type="button" disabled>Check Tor</button>
-    <button id="keyboard" type="button" disabled>Keyboard</button>
-    <button id="home" type="button" disabled>Start page</button>
-    <button id="lock" type="button" hidden>Lock workspace</button>
-    <button id="touch-help" type="button" disabled>Touch gestures</button>
-    <button id="reset" type="button">End session</button>
-    <button id="fullscreen" type="button" disabled>Full screen</button>
+  <footer class="bar controls" id="controls" aria-label="Remote browser controls">
+    <button type="button" data-shortcut="address" disabled data-i18n="address">Address</button>
+    <button type="button" data-shortcut="tab" disabled data-i18n="newTab">New tab</button>
+    <button type="button" data-shortcut="bookmarks" disabled class="more-item" data-i18n="bookmarks">Bookmarks</button>
+    <button type="button" data-shortcut="history" disabled class="more-item" data-i18n="history">History</button>
+    <button type="button" data-shortcut="private" disabled class="more-item" data-i18n="privateWindow">Private window</button>
+    <button id="check" type="button" disabled class="more-item" data-i18n="checkTor">Check Tor</button>
+    <button id="keyboard" type="button" disabled data-i18n="keyboard">Keyboard</button>
+    <button id="home" type="button" disabled class="more-item" data-i18n="startPage">Start page</button>
+    <button id="print" type="button" disabled class="more-item" data-i18n="printPdf">Print / Save PDF</button>
+    <button id="screenshot" type="button" disabled class="more-item" data-i18n="screenshot">Screenshot</button>
+    <button id="lock" type="button" hidden data-i18n="lock">Lock workspace</button>
+    <button id="touch-help" type="button" disabled class="more-item" data-i18n="touchGestures">Touch gestures</button>
+    <button id="more-toggle" type="button" aria-expanded="false" data-i18n="more">More</button>
+    <button id="reset" type="button" data-i18n="endSession">End session</button>
+    <button id="panic" type="button" class="danger" data-i18n="panic">Panic</button>
+    <button id="fullscreen" type="button" disabled data-i18n="fullScreen">Full screen</button>
   </footer>
   <dialog id="touch-dialog">
-    <h2>Touch gestures</h2>
+    <h2 data-i18n="touchTitle">Touch gestures</h2>
     <ul>
       <li>Pinch two fingers to zoom supported pages.</li>
       <li>Drag two fingers to scroll.</li>
       <li>Tap with two fingers for a remote right-click.</li>
     </ul>
-    <form method="dialog"><button>Close</button></form>
+    <form method="dialog"><button data-i18n="close">Close</button></form>
   </dialog>
   <dialog id="keyboard-dialog">
     <form id="keyboard-form">
-      <label for="typed">Type into Firefox</label>
+      <label for="typed" data-i18n="typeIntoFirefox">Type into Firefox</label>
       <input id="typed" autocomplete="off" maxlength="2048">
-      <button type="submit">Send text</button>
-      <button id="enter" type="button">Enter</button>
-      <button id="close-keyboard" type="button">Close</button>
+      <button type="submit" data-i18n="sendText">Send text</button>
+      <button id="enter" type="button" data-i18n="enter">Enter</button>
+      <button id="close-keyboard" type="button" data-i18n="close">Close</button>
     </form>
   </dialog>
 </body>

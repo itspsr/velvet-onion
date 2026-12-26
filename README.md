@@ -1,58 +1,84 @@
-# Velvet Onion · Self-hosted browser with Tor routing
+# Velvet Onion — Self-Hosted Remote Browser with Tor, Firefox, noVNC & Docker
 
-[Project overview](https://itspsr.github.io/work/velvet-onion.html)
+**Velvet Onion is a free, open-source, self-hosted remote browser for privacy:** Firefox ESR runs on your own Linux server or cloud VM, noVNC streams its desktop to any device, and all web traffic and DNS are routed through the **Tor** network (SOCKS5) — including v3 **.onion** services. Deploy with Docker Compose, lock workspaces with passkeys, and give each user an isolated browser, Tor process and network.
 
-![Velvet Onion v0.3.0 self-hosted browser release](banner.png)
+[![GitHub stars](https://img.shields.io/github/stars/itspsr/velvet-onion?style=flat-square)](https://github.com/itspsr/velvet-onion/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/itspsr/velvet-onion?style=flat-square)](https://github.com/itspsr/velvet-onion/forks)
+[![License: MIT](https://img.shields.io/github/license/itspsr/velvet-onion?style=flat-square)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/itspsr/velvet-onion?style=flat-square)](https://github.com/itspsr/velvet-onion/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/itspsr/velvet-onion/containers.yml?branch=main&style=flat-square&label=containers)](https://github.com/itspsr/velvet-onion/actions/workflows/containers.yml)
+[![Docker](https://img.shields.io/badge/docker-compose-2496ED?style=flat-square&logo=docker&logoColor=white)](compose.yaml)
+[![Sponsor](https://img.shields.io/badge/♥-Sponsor-db2777?style=flat-square)](https://github.com/sponsors/itspsr)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support-ff5f5f?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/bharatboxcloud)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-ffdd00?style=flat-square&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/Bharatboxcloud)
 
-Velvet Onion is an open-source remote browser for Linux servers and cloud VMs. Docker Compose runs Firefox ESR, noVNC streams its desktop to your browser, and a Tor SOCKS5 proxy handles Firefox web traffic and DNS. The workspace offers Safari-inspired controls and supports standard websites and v3 onion services.
+![Velvet Onion self-hosted Tor remote browser — Firefox ESR, noVNC, Docker](banner.png)
 
-[Download the install package](https://github.com/itspsr/velvet-onion/releases/latest) · [Setup and troubleshooting](https://github.com/itspsr/velvet-onion/wiki)
+[🌐 Website](https://itspsr.github.io/velvet-onion/) · [✨ All 50 features](FEATURES.md) · [🚀 Quick start](#quick-start) · [🔐 Security & privacy](#security--privacy--honest-scope) · [❓ FAQ](#faq) · [♥ Support](#support) · [📦 Releases](https://github.com/itspsr/velvet-onion/releases/latest)
 
-## Browser preview
+> **Support:** Velvet Onion is free forever (MIT, no premium locks). If it helps you, consider [sponsoring on GitHub](https://github.com/sponsors/itspsr), [Ko-fi](https://ko-fi.com/bharatboxcloud), or [Buy Me a Coffee](https://buymeacoffee.com/Bharatboxcloud). Optional paid setup/support enquiries: [support page](https://itspsr.github.io/velvet-onion/support.html) · [SUPPORT.md](SUPPORT.md).
 
 ![Illustrated Velvet Onion workspace showing the Tor indicator and session controls](browser-workspace.png)
 
 <details>
-<summary>Play the walkthrough GIF</summary>
+<summary>▶ Play the walkthrough GIF</summary>
 
 ![Illustrated walkthrough of checking Tor, opening a favorite, and ending the remote session](browser-demo.gif)
 
 </details>
 
-The preview and GIF illustrate the workflow using sample content.
+_The preview and GIF illustrate the workflow using sample content._
 
-| Feature | How to use it |
+## What is Velvet Onion?
+
+A remote browser you host yourself. Instead of browsing from the device in your hand, you open a web page that streams a full Firefox desktop running on your server — and that Firefox can *only* reach the internet through Tor. It is built for people who want:
+
+- **A browser that lives on their server** — open it from a phone, tablet, or borrowed laptop; tabs and favorites stay on the server, not the device.
+- **Tor routing by construction** — Firefox sits on a Docker internal network with locked proxy settings; if Tor stops, there is no direct route out. Clearnet sites and `.onion` services both work.
+- **Disposable sessions** — End session, panic button, and auto-wipe clear the profile and downloads; encrypted favorites/session restore survive only with your passphrase.
+- **Per-user isolation** — separate browser, Tor process, volumes, and network per user, with passkey lock, TOTP, recovery codes, and an admin dashboard.
+- **No SaaS, no telemetry** — there is **no hosted public demo** and no Velvet Onion cloud. Demo mode is a disposable workspace *you* self-host.
+
+## Why not just use Tor Browser?
+
+For sensitive browsing on a trusted device, you should — Velvet Onion is **not** a Tor Browser replacement (see [honest scope](#security--privacy--honest-scope)). Velvet Onion is for when you want a persistent, multi-device, multi-user remote workspace whose traffic exits via Tor, managed like any other self-hosted service.
+
+## Feature highlights (v0.5.0 — 50 features)
+
+| Area | Highlights |
 | --- | --- |
-| Address and search | Enter a URL, search phrase, or full `.onion` address in Firefox. |
-| Navigation and tabs | Use Firefox’s back, forward, reload, and tab controls. |
-| Bookmarks and history | Open the corresponding sidebar with the workspace buttons. |
-| Reader View and downloads | Use Firefox’s address-bar Reader View on supported pages. Downloads stay in the remote container. |
-| Private windows | Open a Firefox private window for local browsing-history isolation. |
-| Tor check | Open the Tor Project checker inside the remote Firefox session. |
-| Full screen and reconnect | Expand the stream or disconnect and reconnect to the same running desktop. |
-| Session reset | **End session** restarts the remote browser and clears its profile and downloads. |
-| Live status | Tor route checks run independently of the desktop stream. |
-| Mobile and inactivity | Use noVNC touch gestures and **Keyboard** to type. Set the inactivity window per deployment. |
-| Workspace lock | Require an enrolled passkey to resume the live desktop after manual or automatic lock. |
-| Tor recovery | See the last verified route time during an outage and live recovery status. |
-| Admin dashboard | Provision, pause, resume, and restart named workspaces from a loopback-only dashboard. |
-| Favorites | Pin sites or onion links in the start page. Recent links cover URLs opened from that page. |
-| Encrypted sync and backups | Push, pull, export, or restore portal favorites with a passphrase. |
-| Individual workspaces | Deploy a separate browser, Tor process, volume, and network per user. |
+| **Tor & privacy** | New Identity, live circuit panel, uBlock Origin, security levels, obfs4/Snowflake bridges *(config)*, exit country *(config)*, Onion-Location, leak test, fingerprint toggle, search-engine choice |
+| **Experience** | Clipboard sync, resolution/scaling, bandwidth saver, PWA, dark/light, Hindi/English UI, mobile toolbar |
+| **Session & files** | Encrypted session restore, bookmark import/export, favorites folders/tags, file download/upload, download manager, screenshot, save/print PDF, experimental audio flag *(no sound yet)* |
+| **Safety & access** | Panic button, auto-wipe, multiple passkeys, recovery codes, TOTP 2FA, login alerts, guest view-only links, activity log |
+| **Admin & ops** | Live stats, workspace templates, expiry/schedule, bulk CSV provisioning, encrypted backup/restore, update checker, health alerts |
+| **Deploy** | Interactive `install.sh`, cloud templates *(untested)*, ARM64/Raspberry Pi images, docs website, extension allowlist, self-hosted demo mode |
 
-## One-file demo: Reconnect vs. End session
-
-Use a disposable workspace. **End session** deletes saved downloads in that workspace.
-
-1. Connect and open the [dummy text file](https://raw.githubusercontent.com/itspsr/velvet-onion/main/demo-download.txt) **inside remote Firefox**. Use Firefox’s **Save Page As** to save it as `demo-download.txt` in the remote `Downloads` folder. Open `file:///home/browser/Downloads/` in another remote tab and confirm the file is listed.
-2. Click **Disconnect**, then **Connect**. The same desktop and tabs return. Refresh the remote Downloads listing and confirm `demo-download.txt` is still there.
-3. Click **End session** and read the confirmation. It explicitly says files in the remote Downloads folder will be permanently deleted. Confirm, wait for the workspace to restart, then connect and open the Downloads path again. The dummy file is gone. Firefox may report that the folder doesn’t exist until you save another download.
+👉 **Full table with implementation locations and honest status: [FEATURES.md](FEATURES.md)** · [Features page](https://itspsr.github.io/velvet-onion/features.html) · [CHANGELOG.md](CHANGELOG.md)
 
 ## Quick start
 
-Download and extract the **Velvet Onion install ZIP** from [GitHub Releases](https://github.com/itspsr/velvet-onion/releases/latest), or clone this repository. Open a terminal in the extracted project directory.
+Requirements: a Linux host with Docker Engine, Docker Compose **2.33.1 or newer**, and OpenSSL. ~2 GB RAM per active workspace is a sensible starting point.
 
-Use a Linux host with Docker Engine and Docker Compose **2.33.1 or newer**, plus OpenSSL. On the server, create credentials and start the stack.
+### Option 1 — interactive installer (recommended)
+
+```bash
+git clone https://github.com/itspsr/velvet-onion.git
+cd velvet-onion
+bash install.sh
+```
+
+The installer checks Docker/Compose/OpenSSL, prompts for a username and password (hidden input, confirmed), port, and optional passkey origin, generates a Tor control password and other secrets, writes `users.htpasswd` and a `.env` with `chmod 600`, and can start the stack for you. Secrets are never echoed. (`.env` and `users.htpasswd` are covered by `.gitignore` — never commit them.)
+
+Then open <http://127.0.0.1:8080> and sign in. For a cloud VM, tunnel from your own computer first:
+
+```bash
+ssh -N -L 8080:127.0.0.1:8080 user@your-server
+```
+
+Select **Connect**, then **Check Tor**. Initial Tor bootstrap can take a few minutes (`docker compose logs -f tor`). Verify boundaries with `bash smoke-test.sh <username>`.
+
+### Option 2 — manual Docker Compose
 
 ```bash
 umask 077
@@ -61,17 +87,49 @@ chmod 644 users.htpasswd
 docker compose up -d --build
 ```
 
-Open <http://127.0.0.1:8080> and sign in as `velvet`. For a cloud VM, run this from your own computer first, substituting your SSH account and host.
+Open <http://127.0.0.1:8080> and sign in as `velvet`. Published multi-arch images (amd64 + arm64), once available for a release, can be used with `docker compose -f compose.yaml -f compose.images.yaml up -d --no-build --pull always`; if packages are pending or inaccessible, use the source build above.
 
-```bash
-ssh -N -L 8080:127.0.0.1:8080 user@your-server
-```
+### Cloud & ARM
 
-Select **Connect**, then **Check Tor**. Initial Tor bootstrap can take a few minutes. View progress with `docker compose logs -f tor`. To verify the main network and authentication boundaries, run `bash smoke-test.sh velvet` on the server. It prompts for your HTTP password.
+Cloud-init/user-data templates for **Hetzner**, **DigitalOcean**, and **Oracle Cloud ARM** live in [`cloud/`](cloud/README.md). They are **untested templates** — review every line before use on real infrastructure. ARM64/Raspberry Pi support is via the CI buildx matrix (`linux/amd64` + `linux/arm64`).
 
-## One workspace per user
+## Configuration
 
-Assign each user a unique username and slot on this host. Each instance gets its own Compose project, private subnet, browser profile, Tor state, encrypted favorites volume, and password. Use the same slot when managing that user later. Choose another private subnet or port if it conflicts with existing infrastructure.
+Set these in `.env` (written by `install.sh`) or your Compose environment. Never commit `.env`.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VELVET_PORT` | `8080` | Loopback port for the gateway. |
+| `VELVET_PASSKEY_ORIGIN` | _(empty)_ | Exact HTTPS origin for passkeys, e.g. `https://workspace.example.org` (no trailing slash). |
+| `VELVET_IDLE_SECONDS` | `900` | Inactivity lock/disconnect window (60–86400). |
+| `VELVET_TOR_CONTROL_PASSWORD` | _(generated)_ | Tor control-port password (New Identity / circuit panel). Keep secret; never expose the control port. |
+| `VELVET_TOR_CONTROL_PASSWORD_HASH` | _(generated)_ | `HashedControlPassword` value for torrc, derived from the control password. |
+| `VELVET_BRIDGES` | _(empty)_ | Bridge lines (`;`-separated) for networks where direct Tor is blocked. obfs4 bundled; snowflake needs `VELVET_SNOWFLAKE_BIN`. |
+| `VELVET_BRIDGES` | _(empty)_ | Your own bridge lines (semicolon-separated). We ship no bridges. |
+| `VELVET_EXIT_COUNTRY` | _(empty)_ | Pin exit country, e.g. `{de}`. Shrinks your anonymity set — use sparingly. |
+| `VELVET_AUTO_WIPE_MINUTES` | `0` (off) | Auto-wipe profile/downloads after this many idle minutes. |
+| `VELVET_DEMO_MODE` | `0` | `1` = disposable self-hosted demo workspace. **No hosted public demo exists.** |
+| `VELVET_AUDIO_EXPERIMENTAL` | `0` | `1` = experimental audio flag/overlay only — no sound path yet in noVNC; groundwork, not working audio. |
+| `VELVET_WEBHOOK_URL` | _(empty)_ | Webhook for login + health alerts. Nothing is sent if unset. |
+| `VELVET_TELEGRAM_BOT_TOKEN` / `VELVET_TELEGRAM_CHAT_ID` | _(empty)_ | Optional Telegram delivery for login/health alerts. |
+| `VELVET_MEMORY` / `VELVET_CPUS` | `2g` / `2.0` | Per-workspace resource limits. |
+| `VELVET_SUBNET_PREFIX` | `172.29.196` | Private subnet prefix per deployment/workspace. |
+
+Search engine, security level, and fingerprint toggle are per-workspace settings in the portal UI; the extension allowlist lives in `extension-allowlist.json` (editable in the admin dashboard).
+
+## How it works
+
+- **Gateway** — nginx authenticates the workspace and WebSocket on a loopback-only port; the WebSocket enforces a same-origin check.
+- **Stream** — noVNC streams the browser's virtual display to your device.
+- **Isolated Firefox** — runs on a Docker internal network; locked proxy settings send web requests and DNS to Tor via SOCKS5. WebRTC, HTTP/3, DNS-over-HTTPS, and DNS prefetch are disabled.
+- **Tor** — a separate client-only Tor container is the only way out; its SOCKS listener is restricted to the Firefox container, and its control port (password-authenticated) powers New Identity and the circuit panel.
+- **Temporary profile** — the browser home is tmpfs; **End session** / panic / auto-wipe clear profile, tabs, history, bookmarks, and downloads. Tor state and encrypted favorites persist in separate volumes.
+
+For a domain deployment, put an HTTPS reverse proxy on the same host, preserve the external `Host`, overwrite `X-Forwarded-Proto` with `https`, enable WebSocket upgrades, and keep the gateway bound to loopback. An authentik forward-auth example is in [`Caddyfile.passkeys`](Caddyfile.passkeys).
+
+## Admin & workspaces
+
+One workspace per user: each gets its own Compose project, subnet, profile, Tor state, encrypted favorites volume, and password.
 
 ```bash
 bash workspace.sh up alice 1     # 127.0.0.1:8101
@@ -79,76 +137,59 @@ bash workspace.sh up bob 2       # 127.0.0.1:8102
 bash workspace.sh status alice 1
 ```
 
-Each user connects to their own loopback port through an SSH tunnel or authorized HTTPS hostname. Host administrators retain access to the containers. Use separate VMs if your users require a stronger trust boundary than one Docker host provides.
+The loopback-only admin dashboard (`python3 admin.py`, port 8099 via SSH tunnel) provisions/pauses/resumes/restarts workspaces and adds live stats, templates, expiry/schedules, bulk CSV provisioning, encrypted backup/restore, update checks, and health alerts. Host administrators retain access to the containers — use separate VMs if users need a stronger trust boundary than one Docker host.
 
-## Workspace lock over HTTPS
+**Workspace lock:** with `VELVET_PASSKEY_ORIGIN` set, users enroll passkeys (multiple per workspace in v0.5.0, plus recovery codes and optional TOTP). Locking invalidates the viewer lease and disconnects desktop clients while Firefox keeps running; unlocking requires a fresh WebAuthn assertion with user verification.
 
-Set `VELVET_PASSKEY_ORIGIN=https://workspace.example.org` in the browser deployment environment and recreate the browser container. Use the exact HTTPS origin with no trailing slash. Configure the reverse proxy first and keep the origin stable because passkeys are bound to their site. Set `VELVET_IDLE_SECONDS` between 60 and 86400 (default 900).
+**Encrypted favorites:** Push encrypts pinned favorites (AES-GCM, passphrase-derived key); Pull on another device with the same passphrase. Export/restore portable encrypted backups from the start page. Native Firefox bookmarks/history stay outside sync.
 
-Sign in to the protected gateway and choose **Enroll a passkey** on first use. Enrollment is available to the first authenticated person on that workspace. After enrollment, **Lock workspace** and the server-side inactivity timer invalidate its viewer lease and disconnect desktop clients. Unlocking requires a fresh WebAuthn assertion with user verification. The remote Firefox process and profile continue running while locked. The current release supports one enrolled credential per workspace. In a deployment without a passkey origin, inactivity disconnects the viewer and the gateway's existing authentication applies.
+## Security & privacy — honest scope
 
-## Admin dashboard
+- **Not Tor Browser.** Velvet Onion uses Firefox ESR and lacks the official Tor Browser's fingerprinting uniformity and per-site circuit isolation. Websites can fingerprint the remote Firefox more easily. Use [official Tor Browser](https://www.torproject.org/download/) on a trusted device for sensitive browsing; see the [Tor Project's guidance](https://support.torproject.org/tor-browser/security/using-tor-with-other-browsers/).
+- **The operator can see the desktop.** Whoever runs the server can observe the remote session. Self-host it, or only use a workspace run by someone you fully trust. Every viewer of a workspace shares that workspace's desktop.
+- **What is enforced:** traffic/DNS forced through Tor, direct egress blocked, tracking protection on, saved logins/form history/autofill/speculative connections off, gateway auth + rate-limited passkey endpoints, loopback binding by default.
+- **New surface in v0.5.0:** Tor control port (password-authenticated, internal only — never publish it), file upload/download, guest view-only links and recovery codes (bearer secrets — treat like passwords), TOTP, and alert webhooks. See [SECURITY.md](SECURITY.md).
+- **Bridges / exit country** change your anonymity set; **audio is experimental**; **cloud/ARM paths are templates/CI builds**, not maintainer-verified on real hardware.
 
-The dashboard runs separately on the Docker host and has the Docker privileges of that host user. Keep it behind an SSH tunnel on port 8099. Give each named workspace a separate password file and slot before provisioning it.
+## First test: Reconnect vs. End session
 
-```bash
-install -d -m 0700 workspaces
-printf 'alice:%s\n' "$(openssl passwd -apr1)" > workspaces/alice.htpasswd
-chmod 644 workspaces/alice.htpasswd
-read -rs -p 'Admin password (24+ random characters): ' VELVET_ADMIN_PASSWORD
-export VELVET_ADMIN_PASSWORD
-python3 admin.py
-```
+Use a disposable workspace. **End session** deletes saved downloads in that workspace.
 
-Open `http://127.0.0.1:8099` and sign in as `admin`. Register a unique user and slot, set browser CPU, RAM, and temporary profile storage, then select **Provision**. The same table can pause, resume, and restart that workspace. Profile quota covers the browser tmpfs. The encrypted favorites volume and Tor state are separate.
+1. Connect and open the [dummy text file](https://raw.githubusercontent.com/itspsr/velvet-onion/main/demo-download.txt) **inside remote Firefox**; save it to the remote `Downloads` folder and confirm it is listed at `file:///home/browser/Downloads/`.
+2. Click **Disconnect**, then **Connect** — the same desktop, tabs, and file return.
+3. Click **End session**, confirm, reconnect, and check Downloads again — the file is gone.
 
-## Optional gateway login with authentik
+## FAQ
 
-The [Caddy example](Caddyfile.passkeys) delegates authentication to an authentik outpost. The default SSH tunnel deployment continues to use HTTP Basic authentication. For passkey access:
+**Is there a hosted demo?** No. Demo mode (`VELVET_DEMO_MODE=1`) is a disposable workspace you self-host.
 
-1. Provision [authentik](https://docs.goauthentik.io/) and an outpost. Create an application and a **Forward auth (single application)** proxy provider for each HTTPS workspace hostname.
-2. Bind each application to its assigned user or a dedicated group. Configure the authentik authentication flow to require WebAuthn security keys or passkeys for enrolled users. Test both an allowed user and a user assigned to a different workspace.
-3. Run Caddy on the Docker host with `Caddyfile.passkeys`. Set `VELVET_DOMAIN` to the workspace hostname, `AUTHENTIK_OUTPOST` to the outpost address, and `VELVET_BACKEND_PORT` to the user's loopback port. Set `VELVET_BACKEND_BASIC` to base64 of that workspace's `username:password` in Caddy's protected service environment. Keep the workspace port bound to loopback and route only the intended hostname to it.
-4. Enroll a passkey in authentik and verify both sign-in and the desktop WebSocket. Public HTTPS terminates at Caddy.
+**Can I open .onion sites?** Yes, v3 onion services work through the same Tor route, and Onion-Location is surfaced when a site advertises it.
 
-## Encrypted favorites
+**Tor is blocked on my network?** Supply your own bridge lines via `VELVET_BRIDGES` (obfs4 lines work with the bundled obfs4proxy; snowflake needs a snowflake-client binary via `VELVET_SNOWFLAKE_BIN`).
 
-The start page keeps favorites and recent URLs in the current viewer tab's session storage. **Push** encrypts only pinned favorites with AES-GCM and a key derived from your passphrase. On another device, sign into the same workspace and **Pull** with that passphrase. Sync is explicit and conflicts require pulling first. Native Firefox bookmarks, browsing history and recent URLs stay outside sync. The encrypted copy survives a remote session reset. **Export encrypted backup** downloads a portable encrypted file. **Restore encrypted backup** decrypts it locally and merges its links into the current start page. Use a strong unique passphrase. The server operator controls the client code delivered to your device.
+**Raspberry Pi / ARM64?** CI publishes `linux/amd64` + `linux/arm64` images; performance depends on your board.
 
-## Containers and deployment checks
+**Audio?** Not yet — `VELVET_AUDIO_EXPERIMENTAL=1` only enables the experimental overlay/flag; noVNC has no sound path in this release, so videos are silent.
 
-The [container workflow](.github/workflows/containers.yml) builds and tests the Compose stack. Version tags publish browser and Tor images to GitHub Container Registry after the integration job passes. Once the packages are published and publicly accessible, use:
+**Multiple users?** Yes — one isolated workspace per user, managed from the admin dashboard (templates, CSV bulk provisioning, expiry).
 
-```bash
-docker compose -f compose.yaml -f compose.images.yaml up -d --no-build --pull always
-```
+**Is it free?** Yes, MIT, core free forever. Sponsorship/paid help never unlocks features.
 
-If packages are pending or inaccessible, use the source build in Quick start. The workflow checks gateway authentication, the desktop WebSocket handshake, direct egress with Tor stopped, the Tor status probe, and session resets with synthetic tab, cookie-database, and download artifacts. The probe verifies the SOCKS route from the browser container. The in-browser **Check Tor** opens the Tor Project checker separately.
+## Contributing
 
-## How it works
+Issues with reproduction steps and pull requests are welcome — especially ARM64/cloud test reports (those paths are templates today), Hindi translation improvements, and docs fixes. Please do not disclose vulnerabilities publicly; see [SECURITY.md](SECURITY.md). Run the integration checks (`bash integration-test.sh`, `bash smoke-test.sh <username>`) before submitting changes that touch networking or auth.
 
-- nginx authenticates the workspace and WebSocket on a loopback-only port. noVNC streams the browser’s virtual display. The WebSocket enforces a same-origin check.
-- Firefox runs on a Docker internal network. Its locked proxy settings send supported web requests and DNS to Tor through SOCKS5. WebRTC, HTTP/3, DNS-over-HTTPS, and DNS prefetch are disabled.
-- Tor connects to the public network through its own uplink. Its SOCKS listener is bound to the internal network and restricted to the Firefox container.
-- Every viewer connected to a particular workspace shares that workspace’s desktop. Provision individual workspaces for different users.
-- The browser home directory is temporary. Select **End session** to clear the remote profile, tabs, history, native bookmarks, and downloads. Inactivity preserves the desktop and invalidates its viewing lease when passkeys are enabled. Tor state persists in a separate volume.
+## Support
 
-For a domain-based deployment, use an HTTPS reverse proxy on the same host, preserve the external `Host`, overwrite `X-Forwarded-Proto` with `https`, and enable WebSocket upgrades. Keep the Compose gateway bound to loopback. Avoid anonymous public access.
+- ♥ **GitHub Sponsors:** https://github.com/sponsors/itspsr
+- ☕ **Ko-fi:** https://ko-fi.com/bharatboxcloud
+- 🍵 **Buy Me a Coffee:** https://buymeacoffee.com/Bharatboxcloud
+- 🛠 **Paid setup/support enquiries & free support:** [SUPPORT.md](SUPPORT.md) · https://itspsr.github.io/velvet-onion/support.html
 
-## Privacy and scope
+## License
 
-Firefox enables enhanced tracking protection, including known fingerprinting, cryptomining, and email trackers. Saved logins, form history, payment and address autofill, and speculative network connections are disabled. The gateway rate-limits passkey requests across each workspace and keeps the unlock cookie out of the desktop-stream backend. Passkey lease checks still receive the cookie. For access beyond an SSH tunnel, use an HTTPS reverse proxy with a dedicated workspace hostname.
+[MIT](LICENSE). Firefox, Tor, noVNC, nginx, uBlock Origin, and other dependencies retain their own licenses. Velvet Onion is not affiliated with the Tor Project or Mozilla.
 
-Velvet Onion uses Firefox ESR and lacks the official Tor Browser’s fingerprinting defenses and site-specific circuit isolation. The server operator can observe the remote desktop and session. Use [official Tor Browser](https://www.torproject.org/download/) on a trusted device for sensitive browsing. See the [Tor Project’s guidance on other browsers](https://support.torproject.org/tor-browser/security/using-tor-with-other-browsers/).
+---
 
-Apple account sync, cross-device handoff, client file transfer, and audio streaming are outside the current feature set.
-
-## First test
-
-Download a disposable file, reconnect and check that it remains. End the session and open a new one to check that the file is gone.
-
-[Quick start](#quick-start) · [Explore more projects by Pratik Kumar](https://itspsr.github.io/projects.html#start-here)
-
-## Contributing and license
-
-Open an issue with reproduction steps or submit a pull request. The project is licensed under [MIT](LICENSE). Firefox, Tor, noVNC, nginx, and other dependencies retain their own licenses.
+**Keywords:** self-hosted remote browser, Tor browser, Firefox ESR, noVNC, Docker Compose, privacy browser, onion services, .onion, SOCKS5 proxy, self-hosted Tor, remote desktop browser, passkey workspace, open source, Raspberry Pi, ARM64, bridges, obfs4, Snowflake.

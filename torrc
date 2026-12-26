@@ -1,3 +1,6 @@
+# Base torrc. tor-entrypoint.sh generates the live config from the
+# environment (control port, bridges, exit country); this file documents
+# the defaults and is kept for reference/manual runs.
 ClientOnly 1
 DataDirectory /var/lib/tor
 SocksPort 172.29.196.10:9050
@@ -5,3 +8,10 @@ SocksPolicy accept 172.29.196.11/32
 SocksPolicy reject *
 SafeSocks 1
 Log notice stdout
+# Optional, set by tor-entrypoint.sh when env vars are present:
+# ControlPort 172.29.196.10:9051
+# HashedControlPassword 16:...
+# ExitNodes {de}
+# UseBridges 1
+# ClientTransportPlugin obfs4 exec /usr/bin/obfs4proxy
+# Bridge obfs4 ...

@@ -1,0 +1,18 @@
+#cloud-config
+# Velvet Onion on Hetzner Cloud — UNTESTED TEMPLATE, review before use.
+# Paste into "Cloud config" when creating the server (Ubuntu/Debian, x86 or ARM CAX).
+# IMPORTANT: replace CHANGE_ME password below, or remove the password env and
+# run install.sh interactively over SSH so no password sits in user-data.
+package_update: true
+package_upgrade: true
+packages:
+  - ca-certificates
+  - curl
+  - git
+  - openssl
+runcmd:
+  - curl -fsSL https://get.docker.com | sh
+  - systemctl enable --now docker
+  - git clone https://github.com/itspsr/velvet-onion.git /opt/velvet-onion
+  - cd /opt/velvet-onion && VELVET_INSTALL_USER=velvet VELVET_INSTALL_PASSWORD='CHANGE_ME_strong_unique_password' VELVET_PORT=8080 VELVET_INSTALL_START=1 bash install.sh
+  - echo "Velvet Onion installed. Reach it via SSH tunnel: ssh -N -L 8080:127.0.0.1:8080 root@<server>" > /root/velvet-onion-README.txt

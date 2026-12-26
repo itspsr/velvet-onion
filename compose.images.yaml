@@ -1,5 +1,7 @@
+# Prebuilt images (amd64 + arm64). Use with:
+#   docker compose -f compose.yaml -f compose.images.yaml up -d
 services:
   browser:
-    image: ghcr.io/itspsr/velvet-onion-browser:v0.4.1
+    image: ghcr.io/itspsr/velvet-onion-browser:v0.5.0
   tor:
-    image: ghcr.io/itspsr/velvet-onion-tor:v0.4.1
+    image: ghcr.io/itspsr/velvet-onion-tor:v0.5.0

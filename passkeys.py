@@ -1,4 +1,5 @@
-"""WebAuthn backed single-owner workspace lock."""
+"""WebAuthn backed workspace lock. Multiple credentials (v0.5.0),
+backward compatible with the legacy single-credential passkey.json."""
 import hmac
 import json
 import os
@@ -14,7 +15,8 @@ from webauthn import (
 )
 from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 from webauthn.helpers.structs import (
-    AuthenticatorSelectionCriteria, PublicKeyCredentialDescriptor, UserVerificationRequirement,
+    AuthenticatorSelectionCriteria, PublicKeyCredentialDescriptor,
+    UserVerificationRequirement,
 )
 
 ORIGIN = os.environ.get("VELVET_PASSKEY_ORIGIN", "")
@@ -26,9 +28,32 @@ RP_ID = URL.hostname
 IDLE = int(os.environ.get("VELVET_IDLE_SECONDS", "900"))
 if not 60 <= IDLE <= 86400:
     raise RuntimeError("VELVET_IDLE_SECONDS must be between 60 and 86400")
-CREDENTIAL = Path("/var/lib/velvet/passkey.json")
+CREDENTIAL = Path(os.environ.get("VELVET_PASSKEY_FILE", "/var/lib/velvet/passkey.json"))
 COOKIE = "__Host-velvet_unlock"
 UV = UserVerificationRequirement.REQUIRED
+
+
+def load_credentials():
+    if not CREDENTIAL.is_file():
+        return []
+    record = json.loads(CREDENTIAL.read_text())
+    if isinstance(record, dict) and isinstance(record.get("credentials"), list):
+        return record["credentials"]
+    if isinstance(record, dict) and record.get("id") and record.get("key"):
+        return [{"id": record["id"], "key": record["key"],
+                 "count": record.get("count", 0)}]
+    return []
+
+
+def save_credentials(credentials):
+    CREDENTIAL.parent.mkdir(parents=True, exist_ok=True)
+    temporary = CREDENTIAL.with_suffix(".tmp")
+    temporary.write_text(json.dumps({"credentials": credentials}))
+    try:
+        temporary.chmod(0o600)
+    except OSError:
+        pass
+    temporary.replace(CREDENTIAL)
 
 
 class WorkspaceLock:
@@ -42,7 +67,10 @@ class WorkspaceLock:
         return bool(ORIGIN)
 
     def enrolled(self):
-        return CREDENTIAL.is_file()
+        return bool(load_credentials())
+
+    def credential_count(self):
+        return len(load_credentials())
 
     def lock(self):
         self.token = ""
@@ -67,60 +95,88 @@ class WorkspaceLock:
         return bool(self.token and supplied and hmac.compare_digest(
             supplied.value.encode(), self.token.encode()))
 
-    def options(self):
+    def grant(self):
+        """Issue an unlock cookie (passkey, recovery code, or TOTP)."""
+        self.token = secrets.token_urlsafe(32)
+        self.touch()
+        return f"{COOKIE}={self.token}; Path=/; Secure; HttpOnly; SameSite=Strict"
+
+    def pending_purpose(self):
+        if self.pending and self.pending[2] > time.monotonic():
+            return self.pending[1]
+        return None
+
+    def options(self, purpose="auth"):
         if not self.enabled():
             raise ValueError("Passkeys are disabled")
-        enrolling = not self.enrolled()
-        if enrolling:
+        credentials = load_credentials()
+        enrolling = not credentials
+        if enrolling or purpose == "add":
             options = generate_registration_options(
                 rp_id=RP_ID, rp_name="Velvet Onion", user_name="workspace-owner",
                 user_id=secrets.token_bytes(32),
-                authenticator_selection=AuthenticatorSelectionCriteria(user_verification=UV),
+                authenticator_selection=AuthenticatorSelectionCriteria(
+                    user_verification=UV),
+                exclude_credentials=[
+                    PublicKeyCredentialDescriptor(id=base64url_to_bytes(c["id"]))
+                    for c in credentials],
             )
+            pending_purpose = "add" if credentials else "enroll"
         else:
-            record = json.loads(CREDENTIAL.read_text())
             options = generate_authentication_options(
                 rp_id=RP_ID, user_verification=UV,
-                allow_credentials=[PublicKeyCredentialDescriptor(id=base64url_to_bytes(record["id"]))],
+                allow_credentials=[
+                    PublicKeyCredentialDescriptor(id=base64url_to_bytes(c["id"]))
+                    for c in credentials],
             )
-        self.pending = (options.challenge, enrolling, time.monotonic() + 120)
-        return {"enrolling": enrolling, "options": json.loads(options_to_json(options))}
+            pending_purpose = "auth"
+        self.pending = (options.challenge, pending_purpose,
+                        time.monotonic() + 120)
+        return {"enrolling": enrolling, "purpose": pending_purpose,
+                "options": json.loads(options_to_json(options))}
 
     def unlock(self, credential):
         pending, self.pending = self.pending, None
         if not self.enabled() or not pending or pending[2] <= time.monotonic():
             raise ValueError("Request a fresh passkey challenge")
-        challenge, enrolling, _ = pending
-        if enrolling and not self.enrolled():
+        challenge, purpose, _ = pending
+        credentials = load_credentials()
+        if purpose in ("enroll", "add"):
+            if purpose == "enroll" and credentials:
+                raise ValueError("Passkey enrollment changed")
             result = verify_registration_response(
-                credential=credential, expected_challenge=challenge, expected_origin=ORIGIN,
-                expected_rp_id=RP_ID, require_user_verification=True,
+                credential=credential, expected_challenge=challenge,
+                expected_origin=ORIGIN, expected_rp_id=RP_ID,
+                require_user_verification=True,
             )
-            record = {
-                "id": bytes_to_base64url(result.credential_id),
+            new_id = bytes_to_base64url(result.credential_id)
+            if any(c["id"] == new_id for c in credentials):
+                raise ValueError("That passkey is already registered")
+            credentials.append({
+                "id": new_id,
                 "key": bytes_to_base64url(result.credential_public_key),
                 "count": result.sign_count,
-            }
-        elif not enrolling and self.enrolled():
-            record = json.loads(CREDENTIAL.read_text())
-            if credential.get("id") != record["id"]:
+                "addedAt": int(time.time()),
+            })
+        elif purpose == "auth" and credentials:
+            record = next((c for c in credentials
+                           if c["id"] == credential.get("id")), None)
+            if record is None:
                 raise ValueError("Unknown passkey")
             result = verify_authentication_response(
-                credential=credential, expected_challenge=challenge, expected_origin=ORIGIN,
-                expected_rp_id=RP_ID, credential_public_key=base64url_to_bytes(record["key"]),
-                credential_current_sign_count=record["count"], require_user_verification=True,
+                credential=credential, expected_challenge=challenge,
+                expected_origin=ORIGIN, expected_rp_id=RP_ID,
+                credential_public_key=base64url_to_bytes(record["key"]),
+                credential_current_sign_count=record["count"],
+                require_user_verification=True,
             )
             record["count"] = result.new_sign_count
         else:
             raise ValueError("Passkey enrollment changed")
-        temporary = CREDENTIAL.with_suffix(".tmp")
-        temporary.write_text(json.dumps(record))
-        temporary.replace(CREDENTIAL)
+        save_credentials(credentials)
         if self.token:
             self.lock()
-        self.token = secrets.token_urlsafe(32)
-        self.touch()
-        return f"{COOKIE}={self.token}; Path=/; Secure; HttpOnly; SameSite=Strict"
+        return self.grant()
 
     def touch(self):
         self.deadline = time.monotonic() + IDLE

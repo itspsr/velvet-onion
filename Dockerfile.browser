@@ -1,6 +1,8 @@
+# Multi-arch clean: all packages exist for amd64 and arm64 in Debian
+# bookworm; no architecture-specific binaries are copied in.
 FROM debian:bookworm-slim
 RUN apt-get update \
- && apt-get install -y --no-install-recommends firefox-esr fonts-liberation novnc websockify xvfb xauth x11-utils x11vnc openbox tini ca-certificates curl python3 python3-venv \
+ && apt-get install -y --no-install-recommends firefox-esr fonts-liberation novnc websockify xvfb xauth x11-utils x11vnc openbox tini ca-certificates curl python3 python3-venv xclip scrot openssl \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd -g 10001 browser \
  && useradd -u 10001 -g 10001 -d /home/browser browser \
@@ -8,7 +10,7 @@ RUN apt-get update \
 RUN python3 -m venv /opt/velvet-venv \
  && /opt/velvet-venv/bin/pip install --no-cache-dir webauthn==2.7.0
 COPY policies.json /usr/lib/firefox-esr/distribution/policies.json
-COPY user.js userChrome.css control.py passkeys.py /opt/velvet/
+COPY user.js userChrome.css control.py passkeys.py velvet_features.py extension-allowlist.json /opt/velvet/
 COPY --chmod=0755 start.sh /opt/velvet/start.sh
 USER 10001:10001
 ENV HOME=/home/browser DISPLAY=:99

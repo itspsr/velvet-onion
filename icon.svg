@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Velvet Onion">
+  <rect width="512" height="512" rx="112" fill="#1e1b4b"/>
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#4338ca" stroke-width="6"/>
+  <!-- onion rings -->
+  <circle cx="256" cy="282" r="148" fill="#312e81"/>
+  <circle cx="256" cy="282" r="148" fill="none" stroke="#818cf8" stroke-width="14"/>
+  <circle cx="256" cy="282" r="104" fill="none" stroke="#a5b4fc" stroke-width="12"/>
+  <circle cx="256" cy="282" r="62" fill="none" stroke="#c7d2fe" stroke-width="12"/>
+  <circle cx="256" cy="282" r="24" fill="#e0e7ff"/>
+  <!-- sprout -->
+  <path d="M256 134 C250 96 228 72 192 60 C206 98 228 122 256 134 Z" fill="#818cf8"/>
+  <path d="M256 134 C262 96 284 72 320 60 C306 98 284 122 256 134 Z" fill="#a5b4fc"/>
+  <path d="M256 140 L256 108" stroke="#c7d2fe" stroke-width="12" stroke-linecap="round"/>
+</svg>

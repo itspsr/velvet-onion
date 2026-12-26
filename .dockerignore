@@ -1,6 +1,12 @@
 users.htpasswd
 .env
+.env.*
 
 workspaces/
 __pycache__/
 .git/
+*.enc
+velvet-onion-backup*
+bridges.txt
+tests/
+!.env.example
