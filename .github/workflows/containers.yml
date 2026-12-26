@@ -9,6 +9,23 @@ permissions:
   contents: read
 
 jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Python unit tests
+        run: |
+          if [ -d tests ]; then
+            python -m unittest discover -s tests -v
+          elif ls test_*.py >/dev/null 2>&1; then
+            python -m unittest discover -p 'test_*.py' -v
+          else
+            echo "No unit tests found (tests/ or test_*.py); skipping."
+          fi
   integration:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -35,7 +52,7 @@ jobs:
         if: failure()
         run: docker compose logs --tail=100
   publish:
-    needs: integration
+    needs: [integration, unit-tests]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -46,14 +63,23 @@ jobs:
         service: [browser, tor]
     steps:
       - uses: actions/checkout@v4
+      - name: Set up QEMU (ARM64 emulation for multi-arch builds)
+        uses: docker/setup-qemu-action@v3
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
       - name: Authenticate to GitHub Container Registry
-        env:
-          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-      - name: Publish release image
-        env:
-          SERVICE: ${{ matrix.service }}
-        run: |
-          target="ghcr.io/${GITHUB_REPOSITORY,,}-$SERVICE:$GITHUB_REF_NAME"
-          docker build --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -f "Dockerfile.$SERVICE" -t "$target" .
-          docker push "$target"
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish multi-arch release image (amd64 + arm64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.${{ matrix.service }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/${{ github.repository }}-${{ matrix.service }}:${{ github.ref_name }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
