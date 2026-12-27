@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Velvet Onion</title>
+<link>https://itspsr.github.io/velvet-onion/</link>
+<description>Release announcements for Velvet Onion, the free open-source self-hosted remote browser that routes everything through Tor.</description>
+<language>en</language>
+<atom:link href="https://itspsr.github.io/velvet-onion/feed.xml" rel="self" type="application/rss+xml"/>
+<item>
+<title>Velvet Onion v0.5.0: 50 features</title>
+<link>https://itspsr.github.io/velvet-onion/</link>
+<guid isPermaLink="false">velvet-onion-v0.5.0-2026-12-27</guid>
+<pubDate>Sun, 27 Dec 2026 00:00:00 +0530</pubDate>
+<description>Velvet Onion v0.5.0 is out: a 50-feature release of the free MIT self-hosted remote Firefox browser (Docker Compose + noVNC + Tor). 45 features included, audio experimental, bridges/cloud templates/ARM64 as config/templates, self-hosted demo mode. Not a Tor Browser replacement; no hosted public demo. Install with ./install.sh from the GitHub repo.</description>
+</item>
+</channel>
+</rss>

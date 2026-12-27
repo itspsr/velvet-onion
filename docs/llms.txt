@@ -1,0 +1,28 @@
+# Velvet Onion
+
+> Velvet Onion is a free, open-source (MIT) self-hosted remote browser. Firefox ESR runs on your own Linux server or cloud VM via Docker Compose, streams to any device with noVNC, and sends all web traffic and DNS through Tor SOCKS5, including v3 .onion services. Per-user isolated workspaces, passkey workspace lock, admin dashboard, encrypted favorites. Version 0.5.0 adds 50 features (45 included, audio experimental, bridges/cloud/ARM64 as config/templates, demo mode self-hosted only).
+
+Honest limits: Velvet Onion is not a replacement for the official Tor Browser (no fingerprinting uniformity or per-site circuit isolation). The server operator can see the remote desktop/session. There is no hosted public demo; you self-host it. Audio streaming is experimental and off by default.
+
+## Pages
+
+- [Home](https://itspsr.github.io/velvet-onion/): Overview, install command, honest security scope, FAQ.
+- [Features](https://itspsr.github.io/velvet-onion/features.html): All 50 v0.5.0 features with status (included / experimental / config-template).
+- [Support](https://itspsr.github.io/velvet-onion/support.html): Sponsor links and paid setup/support enquiry.
+- [Privacy](https://itspsr.github.io/velvet-onion/privacy.html): Privacy notes for the website and product.
+
+## Code and install
+
+- [GitHub repository](https://github.com/itspsr/velvet-onion): Source code, README, SECURITY.md, FEATURES.md, CHANGELOG.md.
+- [Releases](https://github.com/itspsr/velvet-onion/releases): Version downloads.
+- Install: clone the repo and run `./install.sh` on a Linux host with Docker, or use Docker Compose directly as documented in the README.
+
+## Support the project
+
+- [GitHub Sponsors](https://github.com/sponsors/itspsr)
+- [Ko-fi](https://ko-fi.com/bharatboxcloud)
+- [Buy Me a Coffee](https://buymeacoffee.com/Bharatboxcloud)
+
+## Optional
+
+- [RSS feed](https://itspsr.github.io/velvet-onion/feed.xml): Release announcements.
