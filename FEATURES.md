@@ -8,14 +8,14 @@ There is **no hosted public demo** — demo mode (feature 50) is a mode you self
 
 | # | Feature | What it does | Implementation location | Status |
 | --- | --- | --- | --- | --- |
-| 1 | **New Identity** | One-click new Tor circuit + cleared site data for a fresh identity. | Workspace UI + Tor control (`control.py`) | Included |
+| 1 | **New Identity** | Requests new Tor circuits only; cookies, site data and sessions are not cleared. | Workspace UI + Tor control (`control.py`) | Included |
 | 2 | **Circuit panel** | See the current Tor circuit (guard / middle / exit, countries) for the session. | Workspace UI + Tor control (`control.py`) | Included |
 | 3 | **uBlock Origin** | uBlock Origin preinstalled in the remote Firefox profile. | Firefox profile / policies (`policies.json`) | Included |
 | 4 | **Security levels** | Standard / Safer / Safest presets that tighten JavaScript and feature exposure. | Workspace UI + Firefox preferences | Included |
 | 5 | **Bridges (obfs4 / Snowflake)** | Use obfs4 or Snowflake bridges where direct Tor access is blocked. Bring your own bridge lines. | `VELVET_BRIDGES` env → torrc | Config / template |
 | 6 | **Exit country** | Optionally pin the Tor exit relay country (e.g. `{de}`). Fewer relays = less anonymity; use sparingly. | `VELVET_EXIT_COUNTRY` env → torrc `ExitNodes` | Config / template |
 | 7 | **Onion-Location** | Detect and surface a site's `.onion` version when it advertises Onion-Location. | Workspace UI / Firefox | Included |
-| 8 | **Leak test** | Built-in check that DNS and web traffic really leave via Tor, with a plain pass/fail result. | Workspace UI + status probe | Included |
+| 8 | **Leak test** | Shows measured values (Tor exit IP/country and a direct-egress block test) separately from fixed configuration (DNS locked to Tor SOCKS, WebRTC disabled by policy). IPv6 and fingerprinting are not measured. | Workspace UI + status probe | Included |
 | 9 | **Fingerprint toggle** | Reduce common fingerprinting signals (canvas, fonts, timezone/language hints). Not Tor Browser-grade uniformity — see limits. | Firefox preferences / workspace UI | Included |
 | 10 | **Search engine choice** | Pick the default search engine (e.g. DuckDuckGo, Brave, Startpage, Mojeek) per workspace. | Workspace settings (portal UI) | Included |
 | 11 | **Clipboard sync** | Copy/paste text between your device and the remote desktop (explicit, user-initiated). | noVNC clipboard + workspace UI | Included |
@@ -63,14 +63,14 @@ There is **no hosted public demo** — demo mode (feature 50) is a mode you self
 
 ### Tor & privacy
 
-- **1. New Identity** — One-click new Tor circuit + cleared site data for a fresh identity. _(Included)_
+- **1. New Identity** — Requests new Tor circuits only; cookies, site data and sessions are not cleared. _(Included)_
 - **2. Circuit panel** — See the current Tor circuit (guard / middle / exit, countries) for the session. _(Included)_
 - **3. uBlock Origin** — uBlock Origin preinstalled in the remote Firefox profile. _(Included)_
 - **4. Security levels** — Standard / Safer / Safest presets that tighten JavaScript and feature exposure. _(Included)_
 - **5. Bridges (obfs4 / Snowflake)** — Use obfs4 or Snowflake bridges where direct Tor access is blocked. Bring your own bridge lines. _(Config / template)_
 - **6. Exit country** — Optionally pin the Tor exit relay country (e.g. `{de}`). Fewer relays = less anonymity; use sparingly. _(Config / template)_
 - **7. Onion-Location** — Detect and surface a site's `.onion` version when it advertises Onion-Location. _(Included)_
-- **8. Leak test** — Built-in check that DNS and web traffic really leave via Tor, with a plain pass/fail result. _(Included)_
+- **8. Leak test** — Shows measured values (Tor exit IP/country and a direct-egress block test) separately from fixed configuration (DNS locked to Tor SOCKS, WebRTC disabled by policy). IPv6 and fingerprinting are not measured. _(Included)_
 - **9. Fingerprint toggle** — Reduce common fingerprinting signals (canvas, fonts, timezone/language hints). Not Tor Browser-grade uniformity — see limits. _(Included)_
 - **10. Search engine choice** — Pick the default search engine (e.g. DuckDuckGo, Brave, Startpage, Mojeek) per workspace. _(Included)_
 ### Viewing & experience
